@@ -1,1437 +1,916 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#070707">
-<title>НЕ ОГЛЯДЫВАЙСЯ — чернильный хоррор-раннер</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Neucha&family=Ruslan+Display&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПРЯЛКА — буквенный шифр</title>
 <style>
-/* ============================================================
-   ПАЛИТРА: тушь / кость / кровь / угли / две луны / болото
-   ============================================================ */
 :root{
-  --ink:#070707;        /* доминирующая тушь */
-  --ink-2:#0e1013;      /* поверхность */
-  --ink-3:#16181d;      /* оверлей */
-  --bone:#e8e1cd;       /* костяной — основной текст */
-  --bone-dim:#9a937f;   /* приглушённая кость */
-  --ash:#3a3d42;        /* холодный нейтральный */
-  --blood:#ff3b30;      /* опасность / акцент */
-  --blood-deep:#7a1010; /* глубокая кровь */
-  --ember:#ffb347;      /* угли / тепло / предупреждение */
-  --moon:#a8c4d4;       /* лунный / информация */
-  --bog:#9fe870;        /* болотный / успех */
-  --scrim:rgba(4,4,5,.78);
-  --font-ui:'Neucha','Comic Sans MS',cursive;
-  --font-title:'Ruslan Display','Neucha',serif;
+  --bg:#f5f6f8; --panel:#fff; --panel2:#fafbfc; --bd:#d6dbe1; --bd2:#e6eaee;
+  --tx:#191e25; --mu:#5d6874; --mu2:#8a949f;
+  --ac:#1f5fbf; --ok:#1a7f4b; --warn:#8a6100; --err:#b3261e;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--ink)}
-body{
-  font-family:var(--font-ui);color:var(--bone);
-  user-select:none;-webkit-user-select:none;touch-action:none;
+html[data-theme="dark"]{
+  --bg:#13161b; --panel:#1a1e24; --panel2:#20252c; --bd:#2e353e; --bd2:#262c34;
+  --tx:#e5e9ee; --mu:#98a2ae; --mu2:#6f7a86;
+  --ac:#6aa6ff; --ok:#4cc38a; --warn:#d9a441; --err:#ff6b6b;
 }
-/* Скроллбары в языке арта — костяной штрих на туши */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600}
+h1{font-size:15px;letter-spacing:.02em}
+h2{font-size:13px}
+h3{font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+a{color:var(--ac)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.mono{font-family:var(--mono)}
+.mu{color:var(--mu)}
+.err{color:var(--err)}
+.ok{color:var(--ok)}
+.warn{color:var(--warn)}
+
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--bd)}
+header .id{display:flex;align-items:baseline;gap:9px}
+header .id b{font-family:var(--mono);font-size:14px;letter-spacing:.14em}
+header .id span{font-size:11px;color:var(--mu2)}
+header .grow{flex:1}
+fieldset{display:flex;gap:0;margin:0;padding:0;border:1px solid var(--bd);border-radius:5px;overflow:hidden}
+fieldset legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+fieldset label{padding:5px 12px;font-size:12px;cursor:pointer;background:var(--panel);border-right:1px solid var(--bd)}
+fieldset label:last-child{border-right:0}
+fieldset input{position:absolute;opacity:0;width:0;height:0}
+fieldset input:checked+span{color:var(--ac);font-weight:600}
+fieldset label:has(input:checked){background:var(--panel2)}
+
+.btn{padding:5px 11px;font-size:12px;background:var(--panel);border:1px solid var(--bd);border-radius:5px;cursor:pointer}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn:disabled{opacity:.45;cursor:default;border-color:var(--bd);color:inherit}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover{color:#fff;filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;font-size:11px}
+
+main{max-width:1500px;margin:0 auto;padding:14px 16px 40px}
+.block{background:var(--panel);border:1px solid var(--bd);border-radius:6px;margin-bottom:14px}
+.block>header{position:static;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel2);
+  border-bottom:1px solid var(--bd);border-radius:6px 6px 0 0}
+.block>header .grow{flex:1}
+.body{padding:12px}
+
+.work{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+.set{display:flex;flex-direction:column;gap:11px}
+.fld label{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.fld .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fld .row em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--mu2)}
+input[type=text],select,textarea{width:100%;padding:6px 8px;background:var(--panel);border:1px solid var(--bd);
+  border-radius:5px;font-family:var(--mono);font-size:12.5px}
+textarea{font-size:13.5px;line-height:1.65;resize:vertical}
+input.bad,textarea.bad{border-color:var(--err)}
+.note{font-size:11px;color:var(--mu2);margin-top:3px;font-family:var(--mono);min-height:14px}
+.chk{display:flex;align-items:flex-start;gap:7px;font-size:12px;cursor:pointer;padding:2px 0}
+.chk input{margin:2px 0 0;accent-color:var(--ac)}
+.sep{height:1px;background:var(--bd2);margin:2px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.io{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:1100px){.io{grid-template-columns:1fr}}
+.io .col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.io .head{display:flex;align-items:center;gap:8px}
+.io .head h3{flex:1}
+#inputText,#outputText{min-height:230px}
+#outputText{background:var(--panel2)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.status{font-family:var(--mono);font-size:11.5px;color:var(--mu);padding:5px 0;min-height:20px}
+.alert{border:1px solid var(--err);border-left-width:3px;border-radius:4px;padding:7px 9px;font-size:12px;
+  color:var(--err);background:var(--panel2);margin-bottom:8px}
+.alert.w{border-color:var(--warn);color:var(--warn)}
+
+.scroll{overflow:auto;max-height:340px;border:1px solid var(--bd2);border-radius:5px}
+.scroll.x{max-height:none}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+th,td{border-bottom:1px solid var(--bd2);padding:4px 8px;text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel2);color:var(--mu);font-weight:600;font-size:10px;
+  text-transform:uppercase;letter-spacing:.05em;z-index:1;border-bottom:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left}
+tbody tr:nth-child(even){background:var(--panel2)}
+td.l{font-weight:700}
+td.res{color:var(--ac);font-weight:700}
+td.p2{border-left:2px solid var(--ac)}
+td.p3{border-left:2px solid var(--warn)}
+table.ring{width:auto}
+table.ring th{position:sticky;left:0;top:auto;text-align:left;border-right:1px solid var(--bd)}
+table.ring td{border:1px solid var(--bd2);text-align:center;min-width:28px}
+table.ring tr.let td{font-size:14px;font-weight:700}
+table.ring tbody tr:nth-child(even){background:transparent}
+.empty{padding:18px;text-align:center;color:var(--mu2);font-family:var(--mono);font-size:12px}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-family:var(--mono);font-size:12px}
+.kv dt{color:var(--mu);padding:3px 0;border-bottom:1px solid var(--bd2)}
+.kv dd{margin:0;padding:3px 0;text-align:right;border-bottom:1px solid var(--bd2);font-weight:600}
+.mini{display:inline-block;height:7px;background:var(--ac);vertical-align:middle;border-radius:1px}
+.spec{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--bd2);
+  border-left:3px solid var(--ac);border-radius:4px;padding:8px 10px;line-height:1.75;overflow-x:auto}
+ol.steps{margin:0;padding-left:18px;font-size:12.5px;color:var(--mu)}
+ol.steps li{margin-bottom:4px}
+ol.steps b{color:var(--tx);font-family:var(--mono);font-size:12px}
+p.t{margin:8px 0 0;font-size:12.5px;color:var(--mu)}
+footer{max-width:1500px;margin:0 auto;padding:0 16px 30px;font-size:11.5px;color:var(--mu2)}
+*{scrollbar-width:thin}
 ::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:var(--ink);border-left:1px solid #1d1f24}
-::-webkit-scrollbar-thumb{background:var(--bone-dim);border:2px solid var(--ink);border-radius:0}
-::-webkit-scrollbar-thumb:hover{background:var(--bone)}
-*{scrollbar-width:thin;scrollbar-color:var(--bone-dim) var(--ink)}
-
-#cv{position:fixed;inset:0;display:block;cursor:crosshair}
-#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff;z-index:40}
-
-/* ============================================================
-   HUD
-   ============================================================ */
-#hud{
-  position:fixed;top:0;left:0;right:0;z-index:30;
-  display:flex;align-items:flex-start;justify-content:space-between;
-  padding:calc(10px + env(safe-area-inset-top)) 14px 0;
-  pointer-events:none;opacity:0;transition:opacity .35s;
-}
-body[data-state="RUN"] #hud,body[data-state="PAUSE"] #hud{opacity:1}
-.hud-left{display:flex;flex-direction:column;gap:2px;min-width:120px}
-#hudDist{font-size:clamp(26px,4.5vw,40px);line-height:1;color:var(--bone);text-shadow:0 0 14px rgba(232,225,205,.35),2px 2px 0 #000}
-#hudGoal{font-size:14px;color:var(--bone-dim);letter-spacing:.06em}
-#hudEmbers{font-size:20px;color:var(--ember);text-shadow:0 0 12px rgba(255,179,71,.6),1px 1px 0 #000;margin-top:4px}
-#hudEmbers.pulse{animation:emberPulse .5s ease}
-@keyframes emberPulse{40%{transform:scale(1.35);text-shadow:0 0 26px var(--ember)}}
-
-#dangerWrap{flex:1;max-width:340px;margin:6px 16px 0;text-align:center}
-#dangerLabel{font-size:15px;letter-spacing:.22em;color:var(--bone-dim);text-shadow:1px 1px 0 #000;transition:color .3s}
-#dangerBar{height:10px;margin-top:5px;border:1px solid var(--bone-dim);background:rgba(7,7,7,.7);position:relative;overflow:hidden}
-#dangerBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 7px,rgba(0,0,0,.45) 7px 9px);pointer-events:none}
-#dangerFill{height:100%;width:0%;background:var(--bone-dim);transition:width .15s linear,background .3s}
-#dangerWrap.near #dangerLabel{color:var(--ember)}
-#dangerWrap.near #dangerFill{background:var(--ember)}
-#dangerWrap.hot #dangerLabel{color:var(--blood);animation:hotBlink .5s steps(2) infinite}
-#dangerWrap.hot #dangerFill{background:linear-gradient(90deg,var(--blood-deep),var(--blood));box-shadow:0 0 16px var(--blood)}
-@keyframes hotBlink{50%{opacity:.45}}
-
-#topRight{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:60;display:flex;gap:8px}
-.icon-btn{
-  pointer-events:auto;width:46px;height:46px;font-size:20px;
-  background:rgba(7,7,7,.75);border:2px solid var(--bone-dim);color:var(--bone);
-  font-family:var(--font-ui);cursor:pointer;transition:.15s;
-}
-.icon-btn:hover{border-color:var(--bone);background:var(--bone);color:var(--ink);transform:rotate(-3deg)}
-#btnPause{display:none}
-body[data-state="RUN"] #btnPause{display:block}
-
-/* Экранные кнопки действий */
-.action-btn{
-  position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;
-  pointer-events:auto;display:none;flex-direction:column;align-items:center;gap:2px;
-  min-width:96px;padding:12px 16px;background:rgba(7,7,7,.72);
-  border:2px solid var(--bone-dim);color:var(--bone);font-family:var(--font-ui);
-  font-size:18px;letter-spacing:.1em;cursor:pointer;transition:.15s;
-}
-body[data-state="RUN"] .action-btn{display:flex}
-.action-btn small{font-size:12px;color:var(--bone-dim);letter-spacing:.05em}
-.action-btn:active{transform:scale(.93)}
-#btnFlare{left:14px;border-color:var(--ember);color:var(--ember);box-shadow:0 0 18px rgba(255,179,71,.25)}
-#btnFlare small{color:var(--ember)}
-#btnFlare:disabled{opacity:.35;box-shadow:none;cursor:default}
-#btnFlare.ready{animation:flareReady 1.2s ease infinite}
-@keyframes flareReady{50%{box-shadow:0 0 34px rgba(255,179,71,.7)}}
-#btnSlide{right:14px}
-#btnSlide:hover,#btnFlare:not(:disabled):hover{background:rgba(232,225,205,.12)}
-
-/* Баннеры и предупреждения */
-#banner{
-  position:fixed;top:22%;left:0;right:0;z-index:35;text-align:center;
-  pointer-events:none;opacity:0;transform:translateY(12px);transition:.4s;
-}
-#banner.show{opacity:1;transform:none}
-#bannerTitle{font-family:var(--font-title);font-size:clamp(30px,6vw,58px);color:var(--bone);text-shadow:0 0 30px rgba(232,225,205,.4),3px 3px 0 #000;letter-spacing:.05em}
-#bannerSub{font-size:clamp(15px,2.4vw,20px);color:var(--bone-dim);margin-top:4px}
-#banner.blood #bannerTitle{color:var(--blood);text-shadow:0 0 34px rgba(255,59,48,.6),3px 3px 0 #000}
-#banner.ember #bannerTitle{color:var(--ember);text-shadow:0 0 34px rgba(255,179,71,.6),3px 3px 0 #000}
-#warn{
-  position:fixed;top:calc(76px + env(safe-area-inset-top));left:0;right:0;z-index:35;
-  text-align:center;font-size:clamp(19px,3.4vw,28px);letter-spacing:.28em;
-  color:var(--blood);text-shadow:0 0 22px rgba(255,59,48,.8),2px 2px 0 #000;
-  pointer-events:none;opacity:0;transition:.2s;
-}
-#warn.on{opacity:1;animation:hotBlink .35s steps(2) infinite}
-#hint{
-  position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;z-index:25;
-  text-align:center;font-size:14px;color:var(--bone-dim);letter-spacing:.12em;
-  pointer-events:none;opacity:0;transition:.4s;text-shadow:1px 1px 0 #000;
-}
-body[data-state="RUN"] #hint{opacity:.75}
-@media (hover:none){#hint{display:none}}
-
-/* ============================================================
-   ЭКРАНЫ
-   ============================================================ */
-.screen{
-  position:fixed;inset:0;z-index:50;display:none;
-  align-items:center;justify-content:center;padding:20px;
-  overflow-y:auto;touch-action:pan-y;
-}
-.screen.on{display:flex}
-.panel{
-  position:relative;width:min(560px,94vw);max-height:92vh;overflow-y:auto;
-  background:var(--scrim);border:2px solid var(--bone-dim);
-  padding:clamp(20px,4vw,40px);text-align:center;
-  box-shadow:0 0 0 5px var(--ink),0 0 80px rgba(0,0,0,.95),inset 0 0 60px rgba(0,0,0,.6);
-  backdrop-filter:blur(2px);
-}
-.panel::before{ /* двойная «нацарапанная» рамка */
-  content:"";position:absolute;inset:5px;border:1px solid rgba(154,147,127,.4);
-  transform:rotate(.35deg);pointer-events:none;
-}
-.title{
-  font-family:var(--font-title);font-weight:400;
-  font-size:clamp(34px,8vw,64px);line-height:1.05;color:var(--bone);
-  text-shadow:0 0 34px rgba(232,225,205,.35),3px 3px 0 #000;letter-spacing:.03em;
-}
-.title .red{color:var(--blood);text-shadow:0 0 30px rgba(255,59,48,.65),3px 3px 0 #000}
-.subtitle{font-size:clamp(15px,2.6vw,19px);color:var(--bone-dim);margin:10px 0 22px;letter-spacing:.08em}
-.scratch{height:3px;width:70%;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--blood) 20%,var(--blood-deep) 55%,var(--blood) 80%,transparent);transform:rotate(-.6deg);box-shadow:0 0 14px rgba(255,59,48,.5)}
-
-.btn{
-  display:inline-block;font-family:var(--font-ui);font-size:19px;letter-spacing:.14em;
-  color:var(--bone);background:transparent;border:2px solid var(--bone);
-  padding:13px 26px;margin:6px 4px;cursor:pointer;position:relative;transition:.15s;
-  min-height:48px;
-}
-.btn:hover{background:var(--bone);color:var(--ink);transform:rotate(-1deg) scale(1.03);box-shadow:0 0 26px rgba(232,225,205,.35)}
-.btn:active{transform:scale(.96)}
-.btn:focus-visible,.icon-btn:focus-visible,.diff:focus-visible{outline:2px dashed var(--ember);outline-offset:3px}
-.btn.primary{font-size:23px;border-color:var(--blood);color:var(--bone);box-shadow:0 0 26px rgba(255,59,48,.3),inset 0 0 18px rgba(122,16,16,.35);padding:15px 40px}
-.btn.primary:hover{background:var(--blood);color:var(--ink);box-shadow:0 0 44px rgba(255,59,48,.7)}
-.btn.ember{border-color:var(--ember);color:var(--ember)}
-.btn.ember:hover{background:var(--ember);color:var(--ink)}
-.btn.ghost{border-color:var(--ash);color:var(--bone-dim);font-size:16px;padding:10px 20px}
-.btn.ghost:hover{border-color:var(--bone);background:transparent;color:var(--bone);box-shadow:none}
-.btn:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
-.btn:disabled:hover{background:transparent;color:var(--bone)}
-
-/* Сегменты сложности */
-#diffSeg{display:flex;gap:8px;justify-content:center;margin:6px 0 4px;flex-wrap:wrap}
-.diff{
-  font-family:var(--font-ui);font-size:16px;letter-spacing:.12em;cursor:pointer;
-  background:transparent;border:1px solid var(--ash);color:var(--bone-dim);
-  padding:9px 18px;transition:.15s;min-height:44px;
-}
-.diff small{display:block;font-size:11px;letter-spacing:.04em;opacity:.8}
-.diff:hover{border-color:var(--bone);color:var(--bone)}
-.diff.sel{border:2px solid var(--blood);color:var(--bone);background:rgba(122,16,16,.25);box-shadow:0 0 18px rgba(255,59,48,.3)}
-#diffDesc{font-size:14px;color:var(--bone-dim);min-height:20px;margin-bottom:14px}
-
-.stats{display:flex;justify-content:center;gap:clamp(14px,4vw,36px);margin-top:22px;flex-wrap:wrap}
-.stat{display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:26px;color:var(--bone);text-shadow:0 0 12px rgba(232,225,205,.3)}
-.stat.ember b{color:var(--ember);text-shadow:0 0 12px rgba(255,179,71,.5)}
-.stat.moon b{color:var(--moon);text-shadow:0 0 12px rgba(168,196,212,.5)}
-.stat span{font-size:12px;letter-spacing:.22em;color:var(--bone-dim)}
-.menu-foot{margin-top:20px;font-size:12px;color:var(--ash);letter-spacing:.18em}
-
-/* Лавка */
-#shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0;text-align:left}
-.shop-card{border:1px solid var(--ash);padding:14px;background:rgba(14,16,19,.7);position:relative;transition:.2s}
-.shop-card.equipped{border-color:var(--ember);box-shadow:0 0 20px rgba(255,179,71,.25)}
-.shop-card h3{font-size:18px;font-weight:400;display:flex;align-items:center;gap:9px;color:var(--bone)}
-.flame-dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 14px currentColor;background:currentColor}
-.shop-card p{font-size:13px;color:var(--bone-dim);margin:7px 0 11px;min-height:34px}
-.shop-card .btn{font-size:14px;padding:8px 14px;margin:0;min-height:40px;width:100%}
-.shop-tag{position:absolute;top:-9px;right:8px;font-size:11px;letter-spacing:.2em;background:var(--ink);padding:1px 8px;color:var(--ember);border:1px solid var(--ember)}
-#shopEmbers{font-size:22px;color:var(--ember);text-shadow:0 0 14px rgba(255,179,71,.55)}
-
-/* Как играть */
-.how-list{text-align:left;margin:16px auto;max-width:420px;display:flex;flex-direction:column;gap:11px}
-.how-list div{display:flex;gap:12px;align-items:baseline;font-size:16px;color:var(--bone)}
-.key{flex:none;font-size:13px;border:1px solid var(--bone-dim);padding:2px 9px;color:var(--ember);letter-spacing:.08em;min-width:86px;text-align:center}
-.how-note{font-size:14px;color:var(--bone-dim);margin-top:14px;line-height:1.55}
-.how-note em{color:var(--blood);font-style:normal}
-
-/* Итоги */
-.result-grid{display:flex;justify-content:center;gap:clamp(16px,5vw,44px);margin:20px 0;flex-wrap:wrap}
-#newBest{display:none;font-size:15px;letter-spacing:.3em;color:var(--bog);text-shadow:0 0 16px rgba(159,232,112,.6);margin-bottom:6px;animation:hotBlink .8s steps(2) infinite}
-#newBest.on{display:block}
-.dead-title{color:var(--blood);text-shadow:0 0 40px rgba(255,59,48,.7),3px 3px 0 #000}
-.dawn-title{color:var(--ember);text-shadow:0 0 44px rgba(255,179,71,.75),3px 3px 0 #000}
-
-@media (max-width:640px){
-  #dangerWrap{max-width:150px;margin:4px 8px 0}
-  #dangerLabel{font-size:11px;letter-spacing:.1em}
-  .hud-left{min-width:86px}
-  #hudEmbers{font-size:16px}
-  .action-btn{min-width:82px;padding:10px 12px;font-size:16px}
-  .panel{padding:20px 16px}
-}
-@media (prefers-reduced-motion:reduce){
-  *{animation-duration:.01s !important}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:5px}
+::-webkit-scrollbar-track{background:var(--panel2)}
+@media print{
+  header,.noprint,.set,#inputText,.io .head .btn{display:none!important}
+  body{background:#fff;color:#000}
+  .block{border:1px solid #999;break-inside:avoid}
+  .work,.io,.grid2{display:block}
+  th{background:#eee}
 }
 </style>
 </head>
-<body data-state="MENU">
-<noscript><p style="padding:40px;font-size:20px">Игре нужен JavaScript. Он и так тебя нашёл бы.</p></noscript>
+<body>
 
-<canvas id="cv"></canvas>
-<div id="flash"></div>
+<header>
+  <div class="id"><b>ПРЯЛКА</b><span>ручной буквенный шифр · всё считается локально</span></div>
+  <div class="grow"></div>
+  <fieldset>
+    <legend>Режим</legend>
+    <label><input type="radio" name="mode" value="enc" checked><span>Шифровать</span></label>
+    <label><input type="radio" name="mode" value="dec"><span>Расшифровать</span></label>
+  </fieldset>
+  <button class="btn" id="themeBtn">Тёмная тема</button>
+  <button class="btn" id="printBtn">Печать</button>
+</header>
 
-<!-- HUD -->
-<div id="hud">
-  <div class="hud-left">
-    <div id="hudDist">0 м</div>
-    <div id="hudGoal">до рассвета: —</div>
-    <div id="hudEmbers">✦ 0</div>
-  </div>
-  <div id="dangerWrap">
-    <div id="dangerLabel">ДАЛЕКО</div>
-    <div id="dangerBar"><div id="dangerFill"></div></div>
-  </div>
-  <div style="width:110px"></div>
-</div>
+<main>
 
-<div id="topRight">
-  <button class="icon-btn" id="btnPause" aria-label="Пауза">❚❚</button>
-  <button class="icon-btn" id="btnMute" aria-label="Звук"><span id="muteIco">🔊</span></button>
-</div>
+<section class="block">
+  <header><h2>Работа</h2><div class="grow"></div><span class="mu mono" id="headInfo">—</span></header>
+  <div class="body">
+    <div class="work">
 
-<button class="action-btn" id="btnFlare">ВСПЫШКА<small id="flareNum">0/10 · E</small></button>
-<button class="action-btn" id="btnSlide">ПОДКАТ<small>↓ / свайп</small></button>
+      <div class="set noprint">
+        <div class="fld">
+          <div class="row"><label for="preset">Алфавит</label><em id="alphaN">N = 33</em></div>
+          <select id="preset"></select>
+        </div>
+        <div class="fld">
+          <div class="row"><label for="alphabet">Строка алфавита</label></div>
+          <input type="text" id="alphabet" spellcheck="false" autocomplete="off">
+          <div class="note" id="alphaNote"></div>
+        </div>
+        <div class="fld">
+          <div class="row"><label for="password">Пароль</label><em id="passLen"></em></div>
+          <input type="text" id="password" spellcheck="false" autocomplete="off">
+          <div class="note" id="passNote"></div>
+        </div>
+        <div class="sep"></div>
+        <div class="two">
+          <div class="fld">
+            <label for="passes">Проходов</label>
+            <select id="passes"><option>1</option><option selected>2</option><option>3</option></select>
+          </div>
+          <div class="fld">
+            <label for="group">Группы по</label>
+            <select id="group">
+              <option value="0">нет</option><option value="3">3</option><option value="4">4</option>
+              <option value="5" selected>5</option><option value="6">6</option><option value="8">8</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld">
+          <label for="outCase">Регистр вывода</label>
+          <select id="outCase">
+            <option value="upper">ВЕРХНИЙ</option><option value="lower">нижний</option><option value="alpha">как в алфавите</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="control" checked><span>Две контрольные буквы (сумма и длина)</span></label>
+        <label class="chk"><input type="checkbox" id="preserve"><span>Сохранять пробелы и знаки препинания</span></label>
+        <div class="note" id="optNote"></div>
+        <div class="sep"></div>
+        <div class="bar">
+          <button class="btn sm" id="randPass">Случайный пароль</button>
+          <button class="btn sm" id="sample">Пример</button>
+          <button class="btn sm" id="reset">Сброс</button>
+        </div>
+      </div>
 
-<div id="banner"><h2 id="bannerTitle"></h2><p id="bannerSub"></p></div>
-<div id="warn">⚠ ОН ДЕЛАЕТ РЫВОК — ЖМИ ВСПЫШКУ ⚠</div>
-<div id="hint">SPACE — прыжок · ↓ — подкат · E — вспышка · ESC — пауза</div>
+      <div>
+        <div id="alertBox"></div>
+        <div class="io">
+          <div class="col">
+            <div class="head"><h3 id="inTitle">Открытый текст</h3>
+              <button class="btn sm noprint" id="clear">Очистить</button></div>
+            <textarea id="inputText" spellcheck="false"></textarea>
+            <div class="status" id="inStat">—</div>
+          </div>
+          <div class="col">
+            <div class="head"><h3 id="outTitle">Шифровка</h3>
+              <button class="btn sm noprint" id="swap">⇄ Во вход</button>
+              <button class="btn sm noprint" id="copy">Копировать</button>
+              <button class="btn sm noprint" id="save">.txt</button></div>
+            <textarea id="outputText" readonly spellcheck="false"></textarea>
+            <div class="status" id="outStat" aria-live="polite">—</div>
+          </div>
+        </div>
+      </div>
 
-<!-- МЕНЮ -->
-<div class="screen on" id="screenMenu">
-  <div class="panel" id="menuMain" style="background:rgba(4,4,5,.55)">
-    <h1 class="title">НЕ <span class="red">ОГЛЯДЫВАЙСЯ</span></h1>
-    <div class="scratch"></div>
-    <p class="subtitle">чернильный хоррор-раннер · беги до рассвета · он улыбается</p>
-    <div id="diffSeg">
-      <button class="diff" data-d="easy">ТРОПА<small>1500 м</small></button>
-      <button class="diff sel" data-d="normal">ЧАЩА<small>2200 м</small></button>
-      <button class="diff" data-d="hard">ГЛУШЬ<small>3000 м</small></button>
     </div>
-    <div id="diffDesc"></div>
-    <button class="btn primary" id="btnStart">▶ НАЧАТЬ ЗАБЕГ</button>
-    <div>
-      <button class="btn ember" id="btnShop">✦ ЛАВКА УГЛЕЙ</button>
-      <button class="btn ghost" id="btnHow">КАК ИГРАТЬ</button>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="statBest">0</b><span>РЕКОРД, М</span></div>
-      <div class="stat ember"><b id="statEmbers">0</b><span>УГЛИ</span></div>
-      <div class="stat moon"><b id="statDawns">0</b><span>РАССВЕТЫ</span></div>
-    </div>
-    <div class="menu-foot">тушь · кость · две луны · v1.0</div>
   </div>
+</section>
 
-  <div class="panel" id="menuShop" hidden>
-    <h2 class="title" style="font-size:clamp(26px,5vw,40px)">ЛАВКА <span class="red">УГЛЕЙ</span></h2>
-    <p class="subtitle">угли копятся между забегами · огонь меняет фонарь, вспышку и след</p>
-    <div id="shopEmbers">✦ 0</div>
-    <div id="shopGrid"></div>
-    <button class="btn ghost" id="btnShopBack">← НАЗАД</button>
-  </div>
-
-  <div class="panel" id="menuHow" hidden>
-    <h2 class="title" style="font-size:clamp(26px,5vw,40px)">КАК <span class="red">ВЫЖИТЬ</span></h2>
-    <div class="how-list">
-      <div><span class="key">SPACE / ↑ / тап</span><span>прыжок через брёвна и мёртвые руки</span></div>
-      <div><span class="key">↓ / S / свайп</span><span>подкат под висящие ветки; в воздухе — резкое падение</span></div>
-      <div><span class="key">E / кнопка</span><span>вспышка фонаря: тратит 10 углей, отбрасывает медведя</span></div>
-      <div><span class="key">ESC / P</span><span>пауза</span></div>
-      <div><span class="key">M</span><span>звук</span></div>
+<section class="block">
+  <header><h2>Ручной счёт</h2><div class="grow"></div>
+    <span class="mu mono" id="traceInfo">—</span></header>
+  <div class="body">
+    <h3 style="margin-bottom:6px">Кольцо</h3>
+    <div class="scroll x" style="margin-bottom:12px"><table class="ring" id="ringTable"></table></div>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-bottom:6px">Трассировка витков</h3>
+        <div class="scroll"><table id="traceTable">
+          <thead><tr><th>№</th><th>проход</th><th>вход</th><th>u</th><th>a</th><th>L</th><th>№L</th><th>v</th><th>k_j</th><th>b</th><th>выход</th><th>u′</th><th>v′</th><th>j′</th></tr></thead>
+          <tbody id="traceBody"></tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Как читать строку</h3>
+        <ol class="steps">
+          <li><b>a = (№вход + u) mod N</b> — позиция на кольце.</li>
+          <li><b>L = кольцо[a]</b>, её обычный номер — столбец <b>№L</b>.</li>
+          <li><b>b = (№L + v + №k_j) mod N</b>.</li>
+          <li><b>выход = кольцо[b]</b>.</li>
+          <li>Ход: <b>u′ = u+1+(№выход mod 3)</b>, <b>v′ = v+b</b>, <b>j′ = j+1+(b mod 2)</b>, всё по своим модулям.</li>
+        </ol>
+        <p class="t">При расшифровании столбцы «вход» и «выход» меняются ролями: вход — шифробуква, выход — буква открытого текста. Ход стрелок считается от шифробуквы, поэтому он одинаков в обе стороны.</p>
+      </div>
     </div>
-    <p class="how-note">
-      Шкала сверху — <em>его близость</em>. Споткнулся — он ближе. Услышал рёв «РЫВОК» —
-      он ускоряется: жги вспышку или молись. Добеги до рассвета — и он отступит.
-      Угли за забег попадают в лавку даже если он тебя нашёл.
-    </p>
-    <button class="btn ghost" id="btnHowBack" style="margin-top:16px">← НАЗАД</button>
   </div>
-</div>
+</section>
 
-<!-- ПАУЗА -->
-<div class="screen" id="screenPause">
-  <div class="panel">
-    <h2 class="title">ПАУЗА</h2>
-    <p class="subtitle">он ждёт. он терпеливый.</p>
-    <button class="btn primary" id="btnResume">▶ ПРОДОЛЖИТЬ</button><br>
-    <button class="btn" id="btnRestartP">ЗАНОВО</button>
-    <button class="btn ghost" id="btnMenuP">В МЕНЮ</button>
-  </div>
-</div>
-
-<!-- СМЕРТЬ -->
-<div class="screen" id="screenDead">
-  <div class="panel" style="border-color:var(--blood-deep)">
-    <h2 class="title dead-title" id="deadTitle">ОН ТЕБЯ НАШЁЛ</h2>
-    <div class="scratch"></div>
-    <div id="newBest">✦ НОВЫЙ РЕКОРД ✦</div>
-    <div class="result-grid">
-      <div class="stat"><b id="deadDist">0</b><span>МЕТРОВ</span></div>
-      <div class="stat ember"><b id="deadEmbers">0</b><span>УГЛЕЙ В ЛАВКУ</span></div>
-      <div class="stat"><b id="deadBest">0</b><span>РЕКОРД</span></div>
+<section class="block noprint">
+  <header><h2>Диагностика</h2><div class="grow"></div>
+    <button class="btn sm" id="testBtn">Самопроверка</button>
+    <span class="mu mono" id="testSum">не запускалась</span></header>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <h3 style="margin-bottom:6px">Показатели</h3>
+        <dl class="kv" id="metrics"></dl>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Частоты (16 самых частых букв)</h3>
+        <div class="scroll"><table id="freqTable">
+          <thead><tr><th>буква</th><th>откр. шт</th><th>%</th><th>шифр. шт</th><th>%</th><th style="text-align:left">доля шифровки</th></tr></thead>
+          <tbody id="freqBody"></tbody>
+        </table></div>
+      </div>
     </div>
-    <button class="btn primary" id="btnRetry">↻ ЕЩЁ РАЗ (R)</button>
-    <button class="btn ghost" id="btnMenuD">В МЕНЮ</button>
-  </div>
-</div>
-
-<!-- РАССВЕТ -->
-<div class="screen" id="screenDawn">
-  <div class="panel" style="border-color:var(--ember)">
-    <h2 class="title dawn-title">РАССВЕТ</h2>
-    <p class="subtitle">он отступил в чащу. пока что.</p>
-    <div class="result-grid">
-      <div class="stat"><b id="dawnDist">0</b><span>МЕТРОВ</span></div>
-      <div class="stat ember"><b id="dawnEmbers">0</b><span>УГЛЕЙ В ЛАВКУ</span></div>
-      <div class="stat moon"><b id="dawnCount">0</b><span>РАССВЕТОВ</span></div>
+    <div style="margin-top:12px">
+      <h3 style="margin-bottom:6px">Результаты самопроверки</h3>
+      <table id="testTable"><tbody id="testBody">
+        <tr><td colspan="3" class="empty">Нажмите «Самопроверка»: обратимость, контрольный вектор, контроль, лавина.</td></tr>
+      </tbody></table>
     </div>
-    <button class="btn primary" id="btnEndless">☾ БЕЖАТЬ ДАЛЬШЕ — БЕСКОНЕЧНАЯ НОЧЬ</button><br>
-    <button class="btn ghost" id="btnMenuW">В МЕНЮ</button>
   </div>
-</div>
+</section>
+
+<section class="block">
+  <header><h2>Справка</h2></header>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <h3 style="margin-bottom:6px">Ключ из пароля</h3>
+        <div class="spec">кольцо = буквы пароля без повторов, затем остальные буквы алфавита<br>
+u₀ = сумма обычных номеров букв пароля mod N<br>
+v₀ = (u₀ + №последней буквы + m) mod N<br>
+проход 1: u₀, v₀, слева направо<br>
+проход 2: u = (v₀+n) mod N, v = (u₀+2n) mod N, справа налево<br>
+проход 3: u = (u₀+3n) mod N, v = (v₀+3n+1) mod N, слева направо</div>
+        <h3 style="margin:10px 0 6px">Посылка</h3>
+        <div class="spec">тело + [сумма № букв mod N] + [длина mod N]<br>
+n — длина вместе с контрольными буквами<br>
+запись группами по 5 (классическая телеграфная форма)</div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Свойства и границы</h3>
+        <p class="t">Виток — это <b class="mono">C = σ(σ(p+u) + v + k_j)</b>, где σ — переход «позиция кольца → обычный номер». Перестановка σ не аффинна, применяется дважды, поэтому линейные системы по известному открытому тексту не решаются.</p>
+        <p class="t">Ход стрелок зависит от уже выписанной шифробуквы: периода гаммы нет, повторы открытого текста не дают повторов шифровки. Второй проход идёт навстречу первому, поэтому изменение одной буквы меняет почти всю посылку.</p>
+        <p class="t">Обратимость полная: каждый виток — биекция, а ход стрелок не обращается, а повторяется, потому что зависит только от известных расшифровщику величин.</p>
+        <p class="t"><b>Ограничения.</b> Контрольные буквы ловят ошибки переписки и чужой пароль, но случайное совпадение возможно примерно в 1 случае из N². Ошибка в одной букве портит весь дальнейший текст. Это ручной шифр: против ручного анализа он держится, против машинного на больших объёмах гарантий нет. Новый пароль на каждое сообщение, не более нескольких сотен букв на пароль.</p>
+        <p class="t"><b>Кольцо = ключ.</b> Распечатка кольца выдаёт пароль по первым буквам — не передавайте её вместе с шифровкой.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>ПРЯЛКА · двойной переход координат одного кольца · рваный ход от шифробуквы · обратная скрутка от длины посылки</footer>
 
 <script>
-'use strict';
-/* ================================================================
-   НЕ ОГЛЯДЫВАЙСЯ — чернильный хоррор-раннер
-   Архитектура: утилиты → конфиг → сохранение → DOM → аудио →
-   холст/пререндер → арт → частицы → забег → апдейт → рендер →
-   ввод → UI → состояния → главный цикл.
-   ================================================================ */
+(function(){
+"use strict";
 
-/* ---------------- Утилиты ---------------- */
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const lerp=(a,b,t)=>a+(b-a)*t;
-const rand=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
-const easeInCubic=t=>t*t*t;
-const easeOutCubic=t=>1-Math.pow(1-t,3);
-const easeInOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const IS_TOUCH=matchMedia('(hover: none)').matches;
+/* ---------- утилиты ---------- */
+const $ = id => document.getElementById(id);
+const mod = (x,n) => ((x%n)+n)%n;
+const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+const chars = s => Array.from(String(s));
+const up = ch => { const u = ch.toUpperCase(); return u.length>1 ? u[0] : u; };
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const sum = a => a.reduce((x,y)=>x+y,0);
 
-/* ---------------- Конфигурация ---------------- */
-const PX_PER_M=42;
-const GRAV=2300, JUMP_V=-830;
-const DIFF={
-  easy:  {label:'ТРОПА', desc:'он ленив. рассвет через 1500 м.', speed0:330,accel:6, cap:600,goal:1500,lunge:[20,30],drain:10},
-  normal:{label:'ЧАЩА',  desc:'он голоден. рассвет через 2200 м.',speed0:370,accel:8, cap:740,goal:2200,lunge:[15,24],drain:13},
-  hard:  {label:'ГЛУШЬ', desc:'он зол. рассвет через 3000 м.',   speed0:420,accel:10,cap:900,goal:3000,lunge:[11,18],drain:17}
-};
-const FLAMES=[
-  {id:'amber',name:'Янтарный огонь', desc:'Тёплый. Обычный. Твой.',            cost:0,  color:'#ffb347'},
-  {id:'moon', name:'Лунный огонь',   desc:'Холодный свет двух лун.',           cost:40, color:'#a8c4d4'},
-  {id:'blood',name:'Кровавый огонь', desc:'Он видит его издалека. И злится.',  cost:80, color:'#ff3b30'},
-  {id:'bog',  name:'Болотный огонёк',desc:'Гнилое свечение мёртвых топей.',    cost:120,color:'#9fe870'}
+/* ---------- пресеты ---------- */
+const PRESETS = [
+  {id:"ru33", name:"Русский · 33", value:"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"},
+  {id:"ru32", name:"Русский без Ё · 32", value:"АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"},
+  {id:"en26", name:"English · 26", value:"ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+  {id:"en36", name:"Латиница + цифры · 36", value:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"},
+  {id:"ru39", name:"Русский + пробел и знаки · 39", value:"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ .,!?-"},
+  {id:"mix69",name:"Кириллица + латиница + цифры · 69", value:"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"},
+  {id:"ua33", name:"Українська · 33", value:"АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"},
+  {id:"de29", name:"Deutsch + Umlaute · 29", value:"ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"},
+  {id:"custom",name:"Свой алфавит", value:""}
 ];
-const NIGHTS=['ОПУШКА','ЧАЩА','БУРЕЛОМ','МЁРТВАЯ ЗОНА','ГЛУШЬ','БЕЗДНА'];
-const DEATH_LINES=['ОН ТЕБЯ НАШЁЛ','УЛЫБКА — ПОСЛЕДНЕЕ, ЧТО ТЫ ВИДЕЛ','ХРУСТ. И ТИШИНА.','НЕ НАДО БЫЛО ОГЛЯДЫВАТЬСЯ'];
-const C={ink:'#070707',bone:'#e8e1cd',boneDim:'#9a937f',blood:'#ff3b30',bloodDeep:'#7a1010',ember:'#ffb347',moon:'#a8c4d4',bog:'#9fe870'};
+const SAMPLE = "Снег идёт с севера. Ёлка, съешь ещё этих мягких французских булок да выпей чаю!";
+const DEFAULTS = {preset:"ru33", alphabet:PRESETS[0].value, password:"ПРЯЛКА", passes:2,
+  group:5, outCase:"upper", control:true, preserve:false, mode:"enc", theme:"light", text:SAMPLE};
+const TRACE_MAX = 200;
+const STORE = "pryalka.tool.v1";
 
-/* ---------------- Сохранение ---------------- */
-const SAVE_KEY='grin_runner_v1';
-const save={best:0,embers:0,dawns:0,runs:0,diff:'normal',muted:false,owned:['amber'],flame:'amber'};
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==='object')Object.assign(save,s);}catch(e){}}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
-function flameColor(){const f=FLAMES.find(f=>f.id===save.flame);return f?f.color:C.ember;}
+/* ---------- ядро шифра ---------- */
+function normalizeAlphabet(raw){
+  const seen = new Set(), out = []; let dropped = 0;
+  for(const ch of chars(raw)){
+    const u = up(ch);
+    if(seen.has(u)){ dropped++; continue; }
+    seen.add(u); out.push(u);
+  }
+  return {letters:out, dropped};
+}
 
-/* ---------------- DOM ---------------- */
-const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d');
-const el={flash:$('flash'),hudDist:$('hudDist'),hudGoal:$('hudGoal'),hudEmbers:$('hudEmbers'),
-  dangerWrap:$('dangerWrap'),dangerFill:$('dangerFill'),dangerLabel:$('dangerLabel'),
-  btnPause:$('btnPause'),btnMute:$('btnMute'),muteIco:$('muteIco'),
-  btnFlare:$('btnFlare'),flareNum:$('flareNum'),btnSlide:$('btnSlide'),
-  banner:$('banner'),bannerTitle:$('bannerTitle'),bannerSub:$('bannerSub'),warn:$('warn'),
-  screenMenu:$('screenMenu'),menuMain:$('menuMain'),menuShop:$('menuShop'),menuHow:$('menuHow'),
-  diffSeg:$('diffSeg'),diffDesc:$('diffDesc'),btnStart:$('btnStart'),btnShop:$('btnShop'),btnHow:$('btnHow'),
-  statBest:$('statBest'),statEmbers:$('statEmbers'),statDawns:$('statDawns'),
-  shopGrid:$('shopGrid'),shopEmbers:$('shopEmbers'),btnShopBack:$('btnShopBack'),btnHowBack:$('btnHowBack'),
-  screenPause:$('screenPause'),btnResume:$('btnResume'),btnRestartP:$('btnRestartP'),btnMenuP:$('btnMenuP'),
-  screenDead:$('screenDead'),deadTitle:$('deadTitle'),deadDist:$('deadDist'),deadEmbers:$('deadEmbers'),deadBest:$('deadBest'),newBest:$('newBest'),btnRetry:$('btnRetry'),btnMenuD:$('btnMenuD'),
-  screenDawn:$('screenDawn'),dawnDist:$('dawnDist'),dawnEmbers:$('dawnEmbers'),dawnCount:$('dawnCount'),btnEndless:$('btnEndless'),btnMenuW:$('btnMenuW')};
+function ringBits(N){ let s=0; for(let i=2;i<=N;i++) s+=Math.log2(i); return s; }
 
-/* ================================================================
-   АУДИО — полностью синтезированный WebAudio, без внешних файлов
-   ================================================================ */
-const AudioSys={
-  ctx:null,master:null,noiseBuf:null,windGain:null,
-  unlock(){
-    if(!this.ctx){
-      try{
-        const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
-        this.ctx=new AC();
-        const comp=this.ctx.createDynamicsCompressor();
-        comp.threshold.value=-18;comp.ratio.value=8;
-        this.master=this.ctx.createGain();
-        this.master.gain.value=save.muted?0:0.9;
-        this.master.connect(comp);comp.connect(this.ctx.destination);
-        const len=this.ctx.sampleRate*2;
-        this.noiseBuf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
-        const d=this.noiseBuf.getChannelData(0);
-        for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-        this.startWind();
-      }catch(e){}
+function isAffine(sigma,N){
+  for(let a=0;a<N;a++) for(let b=0;b<N;b++){
+    let ok = true;
+    for(let x=0;x<N;x++){ if(mod(a*x+b,N)!==sigma[x]){ ok=false; break; } }
+    if(ok) return true;
+  }
+  return false;
+}
+
+function buildKey(alphabetRaw, passwordRaw){
+  const na = normalizeAlphabet(alphabetRaw), A = na.letters, N = A.length;
+  if(N < 6)   throw new Error("Алфавит: нужно не менее 6 разных знаков (сейчас "+N+").");
+  if(N > 128) throw new Error("Алфавит: не более 128 знаков (сейчас "+N+").");
+  const pos = new Map(A.map((c,i)=>[c,i]));
+
+  const word = []; let rejected = 0;
+  for(const ch of chars(passwordRaw)){
+    const u = up(ch);
+    if(pos.has(u)) word.push(u); else if(u.trim()!=="") rejected++;
+  }
+  const minL = N>=12?5:3, minD = N>=12?4:2;
+  if(word.length < minL) throw new Error("Пароль: нужно не менее "+minL+" букв алфавита (сейчас "+word.length+").");
+  const distinct = [...new Set(word)];
+  if(distinct.length < minD) throw new Error("Пароль: нужно не менее "+minD+" разных букв (сейчас "+distinct.length+").");
+
+  const ring = distinct.concat(A.filter(c=>!distinct.includes(c)));
+  const sigma = ring.map(c=>pos.get(c));
+  const sigmaInv = new Array(N);
+  ring.forEach((c,i)=>{ sigmaInv[pos.get(c)] = i; });
+  const kp = word.map(c=>pos.get(c));
+  const u0 = sum(kp) % N;
+  const v0 = mod(u0 + kp[kp.length-1] + word.length, N);
+
+  return {A,N,pos,ring:ring.join(""),sigma,sigmaInv,kp,m:word.length,u0,v0,
+          rejected,dropped:na.dropped,distinct:distinct.length,
+          bits:ringBits(N),affine:isAffine(sigma,N),hasSpace:pos.has(" ")};
+}
+
+function passInit(k,n,key){
+  const {N,u0,v0} = key;
+  if(k===1) return {u:u0, v:v0, rev:false};
+  if(k===2) return {u:mod(v0+n,N), v:mod(u0+2*n,N), rev:true};
+  return {u:mod(u0+3*n,N), v:mod(v0+3*n+1,N), rev:false};
+}
+
+function spin(seq,u,v,key,decrypt,sink,passNo){
+  const {N,sigma,sigmaInv,kp,m} = key;
+  let j = 0;
+  const out = new Array(seq.length);
+  for(let i=0;i<seq.length;i++){
+    const s = seq[i];
+    let a,t,b,o,c;
+    if(decrypt){ b = sigmaInv[s]; t = mod(b-v-kp[j],N); a = sigmaInv[t]; o = mod(a-u,N); c = s; }
+    else       { a = mod(s+u,N);  t = sigma[a];         b = mod(t+v+kp[j],N); o = sigma[b]; c = o; }
+    out[i] = o;
+    const nu = mod(u+1+(c%3),N), nv = mod(v+b,N), nj = mod(j+1+(b%2),m);
+    if(sink){
+      sink.total++;
+      if(sink.rows.length < TRACE_MAX)
+        sink.rows.push({p:passNo,i,inp:s,out:o,u,v,j,kj:kp[j],a,t,b,nu,nv,nj});
     }
-    if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();
-  },
-  setMuted(m){save.muted=m;persist();if(this.master)this.master.gain.setTargetAtTime(m?0:0.9,this.ctx.currentTime,.03);el.muteIco.textContent=m?'🔇':'🔊';},
-  startWind(){
-    const c=this.ctx,src=c.createBufferSource();src.buffer=this.noiseBuf;src.loop=true;
-    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=280;bp.Q.value=.6;
-    this.windGain=c.createGain();this.windGain.gain.value=.045;
-    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.08;lg.gain.value=.025;
-    lfo.connect(lg);lg.connect(this.windGain.gain);
-    const lfo2=c.createOscillator(),lg2=c.createGain();lfo2.frequency.value=.05;lg2.gain.value=120;
-    lfo2.connect(lg2);lg2.connect(bp.frequency);
-    src.connect(bp);bp.connect(this.windGain);this.windGain.connect(this.master);
-    src.start();lfo.start();lfo2.start();
-  },
-  env(g,t0,a,peak,dec){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+a+dec);},
-  noise(t0,dur,filterType,freq,peak,q=1){
-    const c=this.ctx;if(!c)return;
-    const s=c.createBufferSource();s.buffer=this.noiseBuf;s.loop=true;
-    const f=c.createBiquadFilter();f.type=filterType;f.frequency.value=freq;f.Q.value=q;
-    const g=c.createGain();this.env(g,t0,.01,peak,dur);
-    s.connect(f);f.connect(g);g.connect(this.master);s.start(t0);s.stop(t0+dur+.1);
-  },
-  tone(t0,type,f0,f1,dur,peak){
-    const c=this.ctx;if(!c)return;
-    const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t0);
-    if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t0+dur);
-    const g=c.createGain();this.env(g,t0,.012,peak,dur);
-    o.connect(g);g.connect(this.master);o.start(t0);o.stop(t0+dur+.1);
-  },
-  now(){return this.ctx?this.ctx.currentTime:0;},
-  click(){if(!this.ctx)return;this.tone(this.now(),'square',900,500,.06,.06);},
-  step(){if(!this.ctx)return;this.noise(this.now(),.07,'lowpass',420,.09);},
-  jump(){if(!this.ctx)return;this.noise(this.now(),.22,'bandpass',900,.12,2);this.tone(this.now(),'sine',300,520,.18,.05);},
-  slide(){if(!this.ctx)return;this.noise(this.now(),.3,'lowpass',600,.14);},
-  chime(n){if(!this.ctx)return;const t=this.now(),f=620+Math.min(n,12)*45;
-    this.tone(t,'sine',f,f,.35,.14);this.tone(t,'sine',f*2.01,f*2.01,.22,.05);},
-  stumble(){if(!this.ctx)return;const t=this.now();
-    this.noise(t,.25,'lowpass',300,.4);this.tone(t,'sine',110,45,.3,.35);
-    if(navigator.vibrate)navigator.vibrate(60);},
-  thump(danger){if(!this.ctx)return;const t=this.now(),p=.25+danger*.35;
-    this.tone(t,'sine',72,40,.14,p);this.tone(t+.13,'sine',60,36,.12,p*.7);},
-  roar(high=false){if(!this.ctx)return;const c=this.ctx,t=this.now();
-    const o=c.createOscillator();o.type='sawtooth';
-    o.frequency.setValueAtTime(high?260:150,t);
-    o.frequency.exponentialRampToValueAtTime(high?90:48,t+.75);
-    const ws=c.createWaveShaper();const cur=new Float32Array(256);
-    for(let i=0;i<256;i++){const x=i/128-1;cur[i]=Math.tanh(x*4);}ws.curve=cur;
-    const g=c.createGain();this.env(g,t,.03,.5,.85);
-    o.connect(ws);ws.connect(g);g.connect(this.master);o.start(t);o.stop(t+1);
-    this.noise(t,.8,'lowpass',500,.3);this.tone(t,'sine',55,30,.8,.4);
-    if(navigator.vibrate)navigator.vibrate([40,40,80]);},
-  flare(){if(!this.ctx)return;const t=this.now();
-    this.noise(t,.5,'highpass',1200,.25);this.tone(t,'sine',400,1600,.4,.12);this.roar(true);},
-  dawn(){if(!this.ctx)return;const t=this.now();
-    [220,277.2,329.6,440].forEach((f,i)=>{
-      const o=this.ctx.createOscillator();o.type='sine';o.frequency.value=f;
-      const g=this.ctx.createGain();g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(.09,t+1.2+i*.2);g.gain.linearRampToValueAtTime(0,t+3.4);
-      o.connect(g);g.connect(this.master);o.start(t);o.stop(t+3.6);});},
-  suspend(){if(this.ctx&&this.ctx.state==='running')this.ctx.suspend();},
-  resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();}
-};
-
-/* ================================================================
-   ХОЛСТ, РАЗМЕРЫ, ПРЕРЕНДЕР СЛОЁВ
-   ================================================================ */
-let W=0,H=0,DPR=1,groundY=0,playerX=0;
-let tileFar,tileMid,tileNear,tileGround,grainPat,puffSprite;
-let vigGrad,dangerGrad,skyGrad;
-const faceCv=document.createElement('canvas');faceCv.width=1000;faceCv.height=1000;
-const faceCtx=faceCv.getContext('2d');
-let faceDirty=true,faceAggro=false;
-
-function makeTile(w,h,fn){const c=document.createElement('canvas');c.width=Math.max(2,w);c.height=Math.max(2,h);fn(c.getContext('2d'),c.width,c.height);return c;}
-
-function scratchLine(g,rng,x1,y1,x2,y2,w,color,alpha){
-  g.strokeStyle=color;g.globalAlpha=alpha;g.lineWidth=w;g.lineCap='round';
-  g.beginPath();g.moveTo(x1+rng()*3-1.5,y1+rng()*3-1.5);
-  const mx=(x1+x2)/2+rng()*8-4,my=(y1+y2)/2+rng()*8-4;
-  g.quadraticCurveTo(mx,my,x2+rng()*3-1.5,y2+rng()*3-1.5);g.stroke();g.globalAlpha=1;
-}
-function drawTree(g,rng,x,rootY,h,wBase,color,boneAlpha){
-  let y=rootY,w=wBase;const topY=rootY-h;let cx=x;
-  g.strokeStyle=color;g.lineCap='round';
-  const segs=7;
-  for(let i=0;i<segs;i++){
-    const t0=i/segs,t1=(i+1)/segs;
-    const y0=lerp(rootY,topY,t0),y1=lerp(rootY,topY,t1);
-    const x0=cx,cx1=x+(rng()*22-11)*t1;
-    g.lineWidth=lerp(wBase,wBase*.25,t0);
-    g.beginPath();g.moveTo(x0,y0);g.lineTo(cx1,y1);g.stroke();
-    cx=cx1;
-    if(i>1&&rng()<.7){
-      const dir=rng()<.5?-1:1,bl=lerp(70,26,t0)*(0.6+rng()*.8);
-      g.lineWidth=lerp(wBase*.4,1.2,t0);
-      g.beginPath();g.moveTo(cx,y1);
-      g.quadraticCurveTo(cx+dir*bl*.5,y1-bl*.25-rng()*14,cx+dir*bl,y1-bl*.55-rng()*20);g.stroke();
-      if(rng()<.5){g.lineWidth=1;g.beginPath();g.moveTo(cx+dir*bl*.6,y1-bl*.35);
-        g.lineTo(cx+dir*bl*.6+dir*12,y1-bl*.35-14-rng()*10);g.stroke();}
-    }
+    u=nu; v=nv; j=nj;
   }
-  if(boneAlpha>0){ /* берёстовые засечки */
-    for(let i=0;i<h/34;i++){
-      const yy=rootY-rng()*h*.85;
-      scratchLine(g,rng,x-6+rng()*4,yy,x+5+rng()*5,yy+2,1.4,C.bone,boneAlpha*(.4+rng()*.6));
-    }
-  }
-}
-function buildLayers(){
-  const rng=mulberry32(1337);
-  tileFar=makeTile(1200,H,(g,w,h)=>{
-    for(let i=0;i<24;i++)drawTree(g,rng,rng()*w,H*.76,H*(.5+rng()*.34),3+rng()*3,'#262a30',0);
-  });
-  tileMid=makeTile(1100,H,(g,w,h)=>{
-    for(let i=0;i<12;i++)drawTree(g,rng,rng()*w,H*.79,H*(.62+rng()*.32),6+rng()*6,'#14161a',.16);
-  });
-  tileNear=makeTile(1500,H,(g,w,h)=>{
-    for(let i=0;i<4;i++)drawTree(g,rng,120+rng()*(w-240),H*.84,H*(.85+rng()*.2),16+rng()*14,'#080809',.1);
-  });
-  tileGround=makeTile(900,Math.max(60,H-groundY+50),(g,w,h)=>{
-    for(let i=0;i<70;i++){const x=rng()*w,y=14+rng()*(h-20);
-      scratchLine(g,rng,x,y,x+8+rng()*26,y+rng()*4-2,1+rng(),C.bone,.05+rng()*.09);}
-    for(let i=0;i<9;i++){const x=rng()*w,y=16+rng()*20;
-      g.strokeStyle='#0c0c0d';g.lineWidth=5+rng()*4;g.beginPath();
-      g.moveTo(x-30,y+8);g.quadraticCurveTo(x,y-8-rng()*8,x+34,y+6);g.stroke();
-      scratchLine(g,rng,x-24,y+2,x+26,y,1.4,C.bone,.14);}
-    for(let i=0;i<26;i++){const x=rng()*w,y=12+rng()*26;
-      for(let k=0;k<3;k++)scratchLine(g,rng,x+k*3,y,x+k*4-4+rng()*8,y-7-rng()*9,1,C.boneDim,.14);}
-    if(rng()<.9){const x=rng()*w,y=30+rng()*14; /* крошечный череп в земле */
-      g.globalAlpha=.3;g.fillStyle=C.bone;g.beginPath();g.arc(x,y,5,0,7);g.fill();
-      g.fillStyle='#000';g.beginPath();g.arc(x-2,y-1,1.3,0,7);g.arc(x+2,y-1,1.3,0,7);g.fill();g.globalAlpha=1;}
-  });
-  const noise=makeTile(160,160,(g,w,h)=>{
-    const img=g.createImageData(w,h);
-    for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255|0;
-      img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=26;}
-    g.putImageData(img,0,0);
-  });
-  grainPat=ctx.createPattern(noise,'repeat');
-  puffSprite=makeTile(260,160,(g,w,h)=>{
-    const gr=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w/2);
-    gr.addColorStop(0,'rgba(154,160,170,.16)');gr.addColorStop(1,'rgba(154,160,170,0)');
-    g.fillStyle=gr;g.fillRect(0,0,w,h);
-  });
-  vigGrad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.34,W/2,H/2,Math.max(W,H)*.72);
-  vigGrad.addColorStop(0,'rgba(0,0,0,0)');vigGrad.addColorStop(1,'rgba(0,0,0,.86)');
-  dangerGrad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);
-  dangerGrad.addColorStop(0,'rgba(122,16,16,0)');dangerGrad.addColorStop(1,'rgba(212,32,26,.55)');
-  skyGrad=ctx.createLinearGradient(0,0,0,H);
-  skyGrad.addColorStop(0,'#050608');skyGrad.addColorStop(.55,'#0c0f13');skyGrad.addColorStop(.8,'#151920');skyGrad.addColorStop(1,'#0a0b0d');
-}
-let resizeTimer=0;
-function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,1.75);
-  W=window.innerWidth;H=window.innerHeight;
-  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  cv.style.width=W+'px';cv.style.height=H+'px';
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-  groundY=H*.8;playerX=clamp(W*.3,120,430);
-  buildLayers();faceDirty=true;
-}
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,120);});
-
-/* ================================================================
-   АРТ: фронтальная морда (скример / меню), медведь сбоку, бегун
-   ================================================================ */
-function renderFace(aggro){
-  const g=faceCtx,rng=mulberry32(boilSeed*7919+17);
-  g.clearRect(0,0,1000,1000);
-  const J=(v,a=4)=>v+rng()*a*2-a;
-  /* уши */
-  g.fillStyle=C.bone;
-  [[300,168],[700,165]].forEach(([ex,ey])=>{
-    g.beginPath();g.ellipse(J(ex),J(ey),74,68,J(0,.4),0,7);g.fill();
-    g.fillStyle='#0b0b0b';g.beginPath();g.ellipse(J(ex),J(ey+6),38,34,0,0,7);g.fill();
-    g.fillStyle=C.bone;
-  });
-  /* череп */
-  const head=new Path2D();
-  head.moveTo(230,240);
-  head.bezierCurveTo(150,330,150,470,205,600);
-  head.bezierCurveTo(240,700,330,790,420,830);
-  head.bezierCurveTo(470,852,530,852,580,830);
-  head.bezierCurveTo(670,790,760,700,795,600);
-  head.bezierCurveTo(850,470,850,330,770,240);
-  head.bezierCurveTo(700,160,610,140,500,142);
-  head.bezierCurveTo(390,140,300,160,230,240);
-  const hg=g.createLinearGradient(0,140,0,860);
-  hg.addColorStop(0,'#efe8d6');hg.addColorStop(.7,'#ddd5bf');hg.addColorStop(1,'#b9b09a');
-  g.fillStyle=hg;g.fill(head);
-  /* царапающая штриховка внутри черепа */
-  g.save();g.clip(head);
-  for(let i=0;i<430;i++){
-    const x=170+rng()*660,y=140+rng()*710,len=18+rng()*58;
-    const ang=Math.PI/2+(rng()-.5)*.9+(x<330||x>670?(x<500?.5:-.5):0);
-    scratchLine(g,rng,x,y,x+Math.cos(ang)*len,y+Math.sin(ang)*len,.8+rng()*1.4,'#111',.04+rng()*.1);
-  }
-  for(let i=0;i<26;i++){ /* длинные потоки на лбу */
-    const x=300+rng()*400;scratchLine(g,rng,x,150+rng()*60,x+(rng()-.5)*30,330+rng()*90,1.2,'#111',.12);
-  }
-  g.restore();
-  /* контур черепа — тройной дрожащий */
-  for(let k=0;k<3;k++){g.strokeStyle='#0a0a0a';g.lineWidth=2.5;g.globalAlpha=.75;
-    g.save();g.translate(J(0,3),J(0,3));g.stroke(head);g.restore();}
-  g.globalAlpha=1;
-  /* глазницы */
-  const eyes=[[385,455,82],[615,450,78]];
-  eyes.forEach(([ex,ey,er])=>{
-    g.fillStyle='#050505';
-    for(let k=0;k<6;k++){g.beginPath();
-      g.ellipse(J(ex,10),J(ey,10),er*(.75+rng()*.35),er*(.7+rng()*.4),J(0,.6),0,7);g.fill();}
-    if(aggro){g.strokeStyle='rgba(255,59,48,.4)';g.lineWidth=5;
-      g.beginPath();g.ellipse(ex,ey,er+6,er+2,0,0,7);g.stroke();}
-    /* зрачок-точка */
-    g.save();g.shadowColor=aggro?'#ff6b60':C.bone;g.shadowBlur=20;
-    g.fillStyle='#fff';g.beginPath();g.arc(ex+J(0,5),ey+J(0,5),6.5,0,7);g.fill();g.restore();
-    /* чёрные слёзы */
-    for(let k=0;k<4;k++){
-      const tx=ex-er*.55+rng()*er*1.1,tl=110+rng()*170;
-      g.strokeStyle='#060606';g.lineWidth=3+rng()*5;g.lineCap='round';
-      g.beginPath();g.moveTo(tx,ey+er*.5);
-      g.bezierCurveTo(tx+J(0,14),ey+er*.5+tl*.4,tx+J(0,18),ey+er*.5+tl*.75,tx+J(0,10),ey+er*.5+tl);g.stroke();
-      g.beginPath();g.arc(tx+J(0,8),ey+er*.5+tl,3+rng()*4,0,7);g.fillStyle='#060606';g.fill();
-    }
-    /* злые брови */
-    for(let k=0;k<8;k++){const bx=ex-60+k*16,dir=ex<500?1:-1;
-      scratchLine(g,rng,bx,ey-er-14+k*2*dir*0,bx+14*dir,ey-er-30,2.4,'#0a0a0a',.5);}
-  });
-  /* нос */
-  g.fillStyle='#0a0a0a';g.beginPath();
-  g.moveTo(J(445),J(585));g.quadraticCurveTo(500,J(570),J(555),J(585));
-  g.quadraticCurveTo(J(568),J(640),J(500),J(662));g.quadraticCurveTo(J(432),J(640),J(445),J(585));g.fill();
-  g.fillStyle='#000';g.beginPath();g.ellipse(478,622,10,14,.3,0,7);g.ellipse(522,622,10,14,-.3,0,7);g.fill();
-  scratchLine(g,rng,460,588,540,586,2,C.bone,.3);
-  /* УХМЫЛКА — растянутая за пределы челюсти */
-  const mL=250,mR=750,mCy=650,upY=722,loY=908;
-  const mouth=new Path2D();
-  mouth.moveTo(mL,mCy-32);
-  mouth.quadraticCurveTo(500,upY,mR,mCy-36);
-  mouth.quadraticCurveTo(740,800,500,loY);
-  mouth.quadraticCurveTo(260,800,mL,mCy-32);
-  g.fillStyle='#040404';g.fill(mouth);
-  /* складки улыбки за уголками */
-  [[mL,mCy-32,-1],[mR,mCy-36,1]].forEach(([cx0,cy0,d])=>{
-    for(let k=0;k<3;k++)scratchLine(g,rng,cx0,cy0,cx0+d*(26+k*8),cy0-40-k*10,2.2,'#0a0a0a',.6);
-  });
-  /* зубы: иглы + человеческие коренные */
-  function toothRow(n,upper){
-    for(let i=0;i<n;i++){
-      const t=(i+.5)/n;
-      const bx=lerp(mL+22,mR-22,t);
-      const by=upper?lerp(mCy-30,upY,Math.sin(t*Math.PI)):lerp(mCy-20,loY-12,Math.sin(t*Math.PI));
-      const molar=upper?(i>=6&&i<=9):(i>=5&&i<=8);
-      const len=molar?24+rng()*8:42+rng()*(upper?76:60);
-      const w=molar?20+rng()*5:12+rng()*13;
-      const dir=upper?1:-1,tipX=bx+J(0,7),tipY=by+dir*len;
-      g.fillStyle=C.bone;g.strokeStyle='#0a0a0a';g.lineWidth=2;
-      g.beginPath();
-      if(molar){g.moveTo(bx-w/2,by);g.lineTo(bx+w/2,by);g.lineTo(bx+w/2-2,by+dir*len);
-        g.quadraticCurveTo(bx,by+dir*(len+5),bx-w/2+2,by+dir*len);}
-      else{g.moveTo(bx-w/2,by);g.quadraticCurveTo(bx-w*.2,by+dir*len*.6,tipX,tipY);
-        g.quadraticCurveTo(bx+w*.25,by+dir*len*.55,bx+w/2,by);}
-      g.closePath();g.fill();g.stroke();
-      scratchLine(g,rng,bx,by+dir*4,tipX,tipY-dir*8,1,'#111',.25);
-    }
-  }
-  toothRow(15,true);toothRow(13,false);
-  /* слюна-нити */
-  for(let k=0;k<5;k++){
-    const x=lerp(mL+60,mR-60,rng());
-    g.strokeStyle='rgba(232,225,205,.5)';g.lineWidth=1.4;
-    g.beginPath();g.moveTo(x,upY-30+rng()*20);
-    g.quadraticCurveTo(x+J(0,16),800,x+J(0,20),loY-50-rng()*30);g.stroke();
-  }
-  /* потёки из нижней губы */
-  for(let k=0;k<6;k++){
-    const x=lerp(330,670,rng()),tl=70+rng()*150;
-    g.strokeStyle='#060606';g.lineWidth=3+rng()*5;g.lineCap='round';
-    g.beginPath();g.moveTo(x,loY-30);g.quadraticCurveTo(x+J(0,14),loY+tl*.5,x+J(0,10),loY+tl);g.stroke();
-  }
-  /* брызги туши */
-  for(let k=0;k<24;k++){g.fillStyle='#0a0a0a';g.globalAlpha=.5+rng()*.5;
-    g.beginPath();g.arc(260+rng()*480,110+rng()*240,1+rng()*4.5,0,7);g.fill();}
-  g.globalAlpha=1;
-  faceDirty=false;faceAggro=aggro;
-}
-function drawFaceAt(g,cx,cy,size,alpha,rot=0){
-  if(faceDirty)renderFace(faceAggro);
-  g.save();g.globalAlpha=alpha;g.translate(cx,cy);g.rotate(rot);
-  g.drawImage(faceCv,-size/2,-size/2,size,size);g.restore();
+  return out;
 }
 
-/* Медведь сбоку — галоп, костяная морда, светящиеся глаза */
-function drawBearSide(g,x,gy,s,phase,aggro,alpha){
-  const rng=mulberry32(boilSeed*31+7);
-  g.save();g.translate(x,gy);g.scale(s,s);g.globalAlpha=alpha;
-  const bob=Math.sin(phase*2)*6;
-  g.lineCap='round';
-  /* ноги */
-  const hips=[[-95,-92,0],[-52,-86,2.4],[48,-86,1.2],[86,-92,3.6]];
-  hips.forEach(([hx,hy,off],i)=>{
-    const a=Math.sin(phase+off),fx=hx+a*58,fy=-Math.max(0,Math.cos(phase+off))*30;
-    g.strokeStyle=i<2?'#060607':'#0b0b0c';g.lineWidth=15;
-    g.beginPath();g.moveTo(hx,hy+bob);
-    g.quadraticCurveTo(hx+a*20,(hy+fy)/2+bob,fx,fy);g.stroke();
-    for(let c=0;c<3;c++)scratchLine(g,rng,fx+c*5-5,fy,fx+c*5-2+a*6,fy+9,2,C.bone,.7);
-  });
-  /* корпус */
-  g.fillStyle='#0a0a0b';g.beginPath();
-  g.ellipse(-15,-118+bob,138,76,0,0,7);g.fill();
-  g.beginPath();g.ellipse(45,-150+bob,72,52,-.2,0,7);g.fill(); /* загривок */
-  for(let i=0;i<26;i++){const t=rng();
-    scratchLine(g,rng,lerp(-140,100,t),-176+bob+rng()*22,lerp(-140,100,t)+14,-160+bob+rng()*22,1.4,C.bone,.12+rng()*.14);}
-  /* голова */
-  const hx=118,hy=-172+bob;
-  g.fillStyle='#0c0c0d';g.beginPath();g.ellipse(hx,hy,58,50,.15,0,7);g.fill();
-  g.fillStyle='#080808';g.beginPath();g.ellipse(hx-38,hy-42,17,15,0,0,7);g.fill(); /* ухо */
-  /* костяная маска морды */
-  g.fillStyle=C.bone;g.globalAlpha=alpha*.92;g.beginPath();
-  g.ellipse(hx+16,hy+6,42,35,.12,0,7);g.fill();g.globalAlpha=alpha;
-  /* глазница + зрачок */
-  g.fillStyle='#050505';g.beginPath();g.ellipse(hx+12,hy-10,15,13,0,0,7);g.fill();
-  g.save();g.shadowColor=aggro?'#ff3b30':'#ffffff';g.shadowBlur=aggro?26:14;
-  g.fillStyle=aggro?'#ff6b60':'#fff';g.beginPath();g.arc(hx+14,hy-10,aggro?4.5:3.2,0,7);g.fill();g.restore();
-  /* ухмылка с иглами */
-  g.fillStyle='#040404';g.beginPath();
-  g.moveTo(hx-16,hy+12);g.quadraticCurveTo(hx+28,hy+38,hx+56,hy+8);
-  g.quadraticCurveTo(hx+30,hy+52,hx-16,hy+12);g.fill();
-  for(let i=0;i<7;i++){const t=i/6,tx=lerp(hx-10,hx+50,t),ty=hy+14+Math.sin(t*Math.PI)*16;
-    g.fillStyle=C.bone;g.beginPath();g.moveTo(tx-3,ty);g.lineTo(tx+3,ty);g.lineTo(tx+1,ty+10+rng()*9);g.closePath();g.fill();}
-  /* потёк из пасти */
-  g.strokeStyle='#060606';g.lineWidth=3;g.beginPath();
-  g.moveTo(hx+20,hy+44);g.quadraticCurveTo(hx+24,hy+70,hx+18,hy+86+rng()*14);g.stroke();
-  g.restore();
+function process(seq,key,passes,decrypt,sink){
+  let cur = seq.slice();
+  const n = cur.length;
+  const order = [];
+  for(let k=1;k<=passes;k++) order.push(k);
+  if(decrypt) order.reverse();
+  for(const k of order){
+    const ini = passInit(k,n,key);
+    if(ini.rev) cur.reverse();
+    cur = spin(cur,ini.u,ini.v,key,decrypt,sink,k);
+    if(ini.rev) cur.reverse();
+  }
+  return cur;
 }
 
-/* Бегун с фонарём */
-function drawPlayer(g){
-  const p=R,py=p.py,rng=mulberry32(boilSeed*13+3);
-  const blink=p.invuln>0?(.4+Math.abs(Math.sin(T*22))*.4):1;
-  const fc=flameColor();
-  g.save();g.translate(playerX,py);g.globalAlpha=blink;
-  g.lineCap='round';g.strokeStyle=C.bone;g.fillStyle='#0b0b0c';
-  let lantern={x:20,y:-26};
-  if(p.slide>0){
-    g.lineWidth=4;
-    g.beginPath();g.ellipse(0,-14,24,11,-.12,0,7);g.fill();g.stroke(); /* корпус лёжа */
-    g.beginPath();g.arc(24,-20,8.5,0,7);g.fill();g.stroke();          /* голова */
-    scratchLine(g,rng,-20,-10,-40,-4,3.4,C.bone,.9);                  /* ноги назад */
-    scratchLine(g,rng,-18,-16,-38,-14,3.4,C.bone,.7);
-    lantern={x:34,y:-10};
-    scratchLine(g,rng,12,-16,34,-10,3,C.bone,.9);
+function extract(text,key){
+  const letters = [], slots = [];
+  chars(text).forEach((ch,i)=>{
+    const p = key.pos.get(up(ch));
+    if(p!==undefined){ letters.push(p); slots.push(i); }
+  });
+  return {letters,slots};
+}
+
+function groupStr(s,g){
+  if(!g) return s;
+  const out = [];
+  for(let i=0;i<s.length;i+=g) out.push(s.slice(i,i+g));
+  return out.join(" ");
+}
+
+function encryptText(text,key,cfg,sink){
+  const N = key.N, ex = extract(text,key), body = ex.letters, seq = body.slice();
+  if(cfg.control){ seq.push(mod(sum(body),N), mod(body.length,N)); }
+  const ct = process(seq,key,cfg.passes,false,sink);
+  const oc = ct.map(i=>key.A[i]);
+  let res;
+  if(cfg.preserve){
+    const arr = chars(text);
+    ex.slots.forEach((slot,i)=>{ arr[slot] = oc[i] !== undefined ? oc[i] : ""; });
+    const tail = oc.slice(ex.slots.length).join("");
+    res = arr.join("") + (tail ? " "+tail : "");
   }else{
-    const air=!p.grounded,ph=p.phase*Math.PI*2;
-    const l1=air?.6:Math.sin(ph),l2=air?-.4:Math.sin(ph+Math.PI);
-    g.lineWidth=4;
-    g.beginPath();g.moveTo(2,-44);g.lineTo(-3,-22);g.stroke();        /* торс */
-    g.beginPath();g.arc(7,-52,8.5,0,7);g.fill();g.stroke();           /* голова в капюшоне */
-    scratchLine(g,rng,2,-46,-10,-38,3,C.bone,.6);                     /* рука назад */
-    /* ноги: бедро→голень */
-    [[l1,1],[l2,.75]].forEach(([l,a])=>{
-      const kx=-3+l*13,ky=-22+10,fx=kx+l*12,fy=air?ky+8:0;
-      g.globalAlpha=blink*a;g.lineWidth=3.6;
-      g.beginPath();g.moveTo(-3,-22);g.lineTo(kx,ky);g.lineTo(fx,fy);g.stroke();
-    });
-    g.globalAlpha=blink;
-    scratchLine(g,rng,2,-42,20,-26,3,C.bone,.95);                     /* рука с фонарём */
-    /* шарф */
-    g.strokeStyle=C.boneDim;g.lineWidth=2;
-    g.beginPath();g.moveTo(2,-46);
-    g.quadraticCurveTo(-14,-44+Math.sin(T*9)*3,-26,-40+Math.sin(T*7)*4);g.stroke();
+    res = oc.join("");
+    if(cfg.group>0 && !key.hasSpace) res = groupStr(res,cfg.group);
   }
-  /* фонарь: корпус + пламя + свет */
-  g.strokeStyle=C.bone;g.lineWidth=2;
-  g.strokeRect(lantern.x-5,lantern.y-7,10,14);
-  const fl=1+Math.sin(T*13)*.18+Math.sin(T*31)*.08;
-  g.save();g.globalCompositeOperation='lighter';
-  const lg=g.createRadialGradient(lantern.x,lantern.y,2,lantern.x,lantern.y,130*fl);
-  lg.addColorStop(0,fc+'55');lg.addColorStop(.4,fc+'22');lg.addColorStop(1,fc+'00');
-  g.fillStyle=lg;g.beginPath();g.arc(lantern.x,lantern.y,130*fl,0,7);g.fill();
-  g.shadowColor=fc;g.shadowBlur=22;
-  g.fillStyle=fc;g.beginPath();g.arc(lantern.x,lantern.y,4.5*fl,0,7);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.arc(lantern.x,lantern.y,2,0,7);g.fill();
-  g.restore();g.restore();
+  if(cfg.outCase==="lower") res = res.toLowerCase();
+  return {text:res, plain:body, cipher:ct, ok:true};
 }
 
-/* ================================================================
-   ЧАСТИЦЫ (пул)
-   ================================================================ */
-const PARTS=Array.from({length:300},()=>({on:false}));
-let partIdx=0;
-function spawnPart(x,y,vx,vy,ttl,size,color,grav,add){
-  const p=PARTS[partIdx];partIdx=(partIdx+1)%PARTS.length;
-  Object.assign(p,{on:true,x,y,vx,vy,ttl,life:ttl,size,color,grav,add});
-}
-function burst(x,y,n,color,speed,add=true,grav=300){
-  for(let i=0;i<n;i++){const a=rand(Math.PI*2),v=rand(speed*.3,speed);
-    spawnPart(x,y,Math.cos(a)*v,Math.sin(a)*v-speed*.3,rand(.3,.8),rand(1.5,4),color,grav,add);}
-}
-function updateParts(dt){
-  for(const p of PARTS){if(!p.on)continue;
-    p.life-=dt;if(p.life<=0){p.on=false;continue;}
-    p.vy+=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
-    if(p.y>groundY+6&&p.grav>0){p.y=groundY+6;p.vy*=-.3;p.vx*=.6;}}
-}
-function drawParts(g){
-  for(const p of PARTS){if(!p.on)continue;
-    const a=clamp(p.life/p.ttl,0,1);
-    g.save();if(p.add)g.globalCompositeOperation='lighter';
-    g.globalAlpha=a*.9;g.fillStyle=p.color;
-    g.beginPath();g.arc(p.x,p.y,p.size*(.5+a*.5),0,7);g.fill();g.restore();}
-}
-
-/* ================================================================
-   СОСТОЯНИЕ ЗАБЕГА
-   ================================================================ */
-let state='MENU',T=0,boilT=0,boilSeed=1;
-let obstacles=[],embersArr=[],spawnT=1.2;
-let menuMotes=Array.from({length:26},()=>({x:Math.random(),y:Math.random(),s:rand(.4,1.4),v:rand(6,20)}));
-const R={};
-function resetRun(){
-  const d=DIFF[save.diff];
-  Object.assign(R,{
-    d,speed:d.speed0,worldX:0,dist:0,gap:72,ember:0,night:0,
-    py:groundY,vy:0,grounded:true,coyote:0,jbuf:0,slide:0,pendSlide:false,
-    phase:0,lastStep:0,invuln:0,
-    lunge:{phase:'idle',t:0,next:T+rand(d.lunge[0],d.lunge[1])},
-    endless:false,goal:d.goal,dawnT:0,scareT:0,
-    shake:0,flashA:0,bannerT:0,hbT:0,bearPush:0,aggro:0
-  });
-  obstacles=[];embersArr=[];spawnT=1.4;
-  for(const p of PARTS)p.on=false;
-  el.warn.classList.remove('on');
-}
-
-/* ---------------- Спавн-директор ---------------- */
-function spawnPattern(){
-  const x=W+140,gy=groundY,r=Math.random(),n=R.night;
-  const addLog=(lx,w)=>obstacles.push({type:'log',x:lx,w,h:44,y:gy-44});
-  const addBranch=lx=>obstacles.push({type:'branch',x:lx,w:34,h:248,y:gy-300});
-  const addHand=lx=>obstacles.push({type:'hand',x:lx,w:44,h:62,y:gy-62,ph:rand(6)});
-  let first=x;
-  if(r<.32)addLog(x,rand(70,105));
-  else if(r<.56)addBranch(x);
-  else if(r<.72)addHand(x);
-  else if(r<.9){addLog(x,rand(64,84));addLog(x+250+R.speed*.12,rand(64,84));first=x;}
-  else{addLog(x,rand(70,90));addBranch(x+R.speed*.72);}
-  /* угли: дуга над препятствием или дорожка */
-  if(Math.random()<.58){
-    for(let i=0;i<5;i++){const t=i/4,ex=first-95+t*190;
-      embersArr.push({x:ex,y:gy-58-Math.sin(t*Math.PI)*104,ph:rand(6)});}
+function decryptText(text,key,cfg,sink){
+  const N = key.N, ex = extract(text,key), rec = ex.letters;
+  if(cfg.control && rec.length<2) throw new Error("Посылка короче двух контрольных букв.");
+  if(!rec.length) return {text:"",plain:[],cipher:[],ok:true};
+  const seq = process(rec,key,cfg.passes,true,sink);
+  let body = seq, ok = true;
+  if(cfg.control){
+    body = seq.slice(0,-2);
+    const c = seq.slice(-2);
+    ok = (c[0]===mod(sum(body),N) && c[1]===mod(body.length,N));
+  }
+  const oc = body.map(i=>key.A[i]);
+  let res;
+  if(cfg.preserve){
+    const arr = chars(text);
+    ex.slots.forEach((slot,i)=>{ arr[slot] = oc[i] !== undefined ? oc[i] : ""; });
+    res = arr.join("");
+    if(!key.hasSpace) res = res.replace(/[ \t]+$/,"");
   }else{
-    const lx=first+230;
-    for(let i=0;i<4;i++)embersArr.push({x:lx+i*36,y:gy-30,ph:rand(6)});
+    res = oc.join("");
+    if(cfg.group>0 && !key.hasSpace) res = groupStr(res,cfg.group);
   }
-  if(n>=2&&Math.random()<.3){ /* высокая дорожка — за прыжок */
-    const lx=first+420;
-    for(let i=0;i<4;i++)embersArr.push({x:lx+i*34,y:gy-150,ph:rand(6)});
-  }
+  if(cfg.outCase==="lower") res = res.toLowerCase();
+  return {text:res, plain:body, cipher:rec, ok};
 }
 
-/* ---------------- Действия игрока ---------------- */
-function doJump(){
-  if(state!=='RUN')return;
-  R.jbuf=.13;
+/* ---------- статистика ---------- */
+function counts(seq,N){ const c = new Array(N).fill(0); for(const x of seq) c[x]++; return c; }
+function ic(seq,N){
+  const n = seq.length; if(n<2) return 0;
+  const c = counts(seq,N); let s = 0;
+  for(let i=0;i<N;i++) s += c[i]*(c[i]-1);
+  return s/(n*(n-1));
 }
-function doSlide(){
-  if(state!=='RUN')return;
-  if(R.grounded){if(R.slide<=0){R.slide=.55;AudioSys.slide();
-    for(let i=0;i<5;i++)spawnPart(playerX-14,groundY-4,rand(-90,-30),rand(-60,-10),.4,rand(1.5,3),'#8a8574',200,false);}}
-  else{R.vy=Math.max(R.vy,1000);R.pendSlide=true;}
+function entropy(seq,N){
+  const n = seq.length; if(!n) return 0;
+  const c = counts(seq,N); let h = 0;
+  for(let i=0;i<N;i++) if(c[i]){ const p = c[i]/n; h -= p*Math.log2(p); }
+  return h;
 }
-function doFlare(){
-  if(state!=='RUN'||R.ember<10)return;
-  R.ember-=10;R.gap=Math.min(100,R.gap+32);R.bearPush=1;
-  if(R.lunge.phase!=='idle'){R.lunge.phase='idle';R.lunge.next=T+rand(R.d.lunge[0],R.d.lunge[1]);el.warn.classList.remove('on');}
-  R.flashA=.85;el.flash.style.background=flameColor();
-  R.shake=Math.max(R.shake,8);
-  const bx=bearScreenX();burst(bx+60,groundY-140,26,flameColor(),420);
-  AudioSys.flare();syncHUD(true);
-}
-function bearScreenX(){
-  const base=lerp(90,540,R.gap/100)+easeOutCubic(R.bearPush)*220;
-  return playerX-base;
-}
-function stumble(){
-  if(R.invuln>0)return;
-  R.invuln=1.15;R.speed*=.55;R.gap-=20;
-  R.shake=REDUCED?0:13;R.flashA=.4;el.flash.style.background='#a01812';
-  burst(playerX,groundY-30,16,'#0a0a0a',260,false,500);
-  burst(playerX,groundY-30,8,C.blood,200);
-  AudioSys.stumble();
-  if(R.gap<=0)startScare();
+function autocorr(seq){
+  const n = seq.length, lim = Math.min(40,Math.floor(n/3));
+  let best = 0, shift = 0;
+  for(let s=1;s<=lim;s++){
+    let hit = 0;
+    for(let i=0;i+s<n;i++) if(seq[i]===seq[i+s]) hit++;
+    const r = hit/(n-s);
+    if(r>best){ best = r; shift = s; }
+  }
+  return {best,shift,limit:lim};
 }
 
-/* ---------------- Переходы состояний ---------------- */
-function setState(s){
-  state=s;document.body.dataset.state=s;
-  el.screenMenu.classList.toggle('on',s==='MENU');
-  el.screenPause.classList.toggle('on',s==='PAUSE');
-  el.screenDead.classList.toggle('on',s==='DEAD');
-  el.screenDawn.classList.toggle('on',s==='DAWN');
+/* ---------- состояние ---------- */
+let S = Object.assign({},DEFAULTS);
+let key=null, keyError=null, res=null, resError=null, sink={rows:[],total:0};
+
+function load(){
+  try{
+    const o = JSON.parse(localStorage.getItem(STORE)||"null");
+    if(!o) return;
+    for(const k of ["preset","alphabet","password","outCase","mode","theme","text"])
+      if(typeof o[k]==="string") S[k]=o[k];
+    for(const k of ["passes","group"]) if(Number.isFinite(o[k])) S[k]=o[k];
+    for(const k of ["control","preserve"]) if(typeof o[k]==="boolean") S[k]=o[k];
+    S.passes = clamp(Math.round(S.passes),1,3);
+    S.group = [0,3,4,5,6,8].includes(S.group) ? S.group : 5;
+    if(!["upper","lower","alpha"].includes(S.outCase)) S.outCase="upper";
+    if(!["enc","dec"].includes(S.mode)) S.mode="enc";
+    if(!["light","dark"].includes(S.theme)) S.theme="light";
+    if(!PRESETS.some(p=>p.id===S.preset)) S.preset="custom";
+  }catch(e){}
 }
-function showMenuSection(name){
-  el.menuMain.hidden=name!=='main';el.menuShop.hidden=name!=='shop';el.menuHow.hidden=name!=='how';
-  if(name==='shop')renderShop();
-}
-function toMenu(){
-  setState('MENU');showMenuSection('main');faceAggro=false;faceDirty=true;
-  AudioSys.resume();syncStats();
-}
-function startRun(){
-  save.runs++;persist();resetRun();setState('RUN');AudioSys.resume();AudioSys.click();
-  showBanner('БЕГИ.','он уже проснулся','blood',1.6);syncHUD(true);
-}
-function pauseGame(){if(state!=='RUN')return;setState('PAUSE');AudioSys.suspend();}
-function resumeGame(){if(state!=='PAUSE')return;setState('RUN');AudioSys.resume();}
-function startScare(){
-  R.gap=0;R.scareT=0;setState('SCARE');faceAggro=true;faceDirty=true;
-  el.warn.classList.remove('on');
-  R.shake=REDUCED?0:20;R.flashA=.5;el.flash.style.background='#7a1010';
-  AudioSys.roar();if(navigator.vibrate)navigator.vibrate([80,50,160]);
-}
-function bankRun(){
-  const m=Math.floor(R.dist);let nb=false;
-  if(m>save.best){save.best=m;nb=true;}
-  save.embers+=R.ember;persist();return nb;
-}
-function toDead(){
-  const banked=R.ember,nb=bankRun();R.ember=0;
-  el.deadTitle.textContent=DEATH_LINES[Math.floor(rand(DEATH_LINES.length))];
-  el.deadDist.textContent=Math.floor(R.dist);
-  el.deadEmbers.textContent='+'+banked;
-  el.deadBest.textContent=save.best;
-  el.newBest.classList.toggle('on',nb);
-  setState('DEAD');syncStats();
-}
-function startDawn(){
-  R.dawnT=0;setState('DAWNANIM');AudioSys.dawn();
-  el.warn.classList.remove('on');
-}
-function toDawnPanel(){
-  const banked=R.ember;bankRun();R.ember=0;
-  save.dawns++;persist();
-  el.dawnDist.textContent=Math.floor(R.dist);
-  el.dawnEmbers.textContent='+'+banked;
-  el.dawnCount.textContent=save.dawns;
-  setState('DAWN');syncStats();
-}
-function continueEndless(){
-  R.endless=true;R.goal=Infinity;R.dawnT=0;setState('RUN');
-  showBanner('БЕСКОНЕЧНАЯ НОЧЬ','тьма не кончается. и он тоже.','blood',2.2);
-  AudioSys.click();syncHUD(true);
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
+const cfg = () => ({passes:S.passes,control:S.control,preserve:S.preserve,group:S.group,outCase:S.outCase});
+
+/* ---------- пересчёт ---------- */
+let timer = null;
+function schedule(){ clearTimeout(timer); timer = setTimeout(compute,140); }
+
+function compute(){
+  key=null; keyError=null; res=null; resError=null; sink={rows:[],total:0};
+  try{ key = buildKey(S.alphabet,S.password); }catch(e){ keyError = e.message; }
+  if(key){
+    try{ res = S.mode==="enc" ? encryptText(S.text,key,cfg(),sink) : decryptText(S.text,key,cfg(),sink); }
+    catch(e){ resError = e.message; }
+  }
+  render();
+  save();
 }
 
-/* ---------------- Баннеры ---------------- */
-function showBanner(title,sub,tone,ttl){
-  el.bannerTitle.textContent=title;el.bannerSub.textContent=sub;
-  el.banner.className=tone||'';el.banner.classList.add('show');R.bannerT=ttl;
-}
-
-/* ================================================================
-   ОБНОВЛЕНИЕ
-   ================================================================ */
-function updateRun(dt){
-  const d=R.d;
-  R.speed=Math.min(d.cap+(R.endless?120:0),R.speed+d.accel*dt);
-  R.worldX+=R.speed*dt;R.dist=R.worldX/PX_PER_M;
-  /* ночь */
-  const n=Math.floor(R.dist/500);
-  if(n>R.night){R.night=n;
-    showBanner(NIGHTS[Math.min(n,NIGHTS.length-1)],'чаща сгущается · он быстрее','',1.8);}
-  /* физика игрока */
-  R.coyote=R.grounded?.1:Math.max(0,R.coyote-dt);
-  R.jbuf=Math.max(0,R.jbuf-dt);
-  if(R.jbuf>0&&(R.grounded||R.coyote>0)){
-    R.vy=JUMP_V;R.grounded=false;R.coyote=0;R.jbuf=0;R.slide=0;AudioSys.jump();
-    for(let i=0;i<6;i++)spawnPart(playerX,groundY-2,rand(-70,70),rand(-40,-5),.35,rand(1,2.5),'#8a8574',250,false);
-  }
-  if(!R.grounded){
-    R.vy+=GRAV*dt;R.py+=R.vy*dt;
-    if(R.py>=groundY){R.py=groundY;R.vy=0;R.grounded=true;AudioSys.step();
-      if(R.pendSlide){R.pendSlide=false;R.slide=.42;AudioSys.slide();}}
-  }
-  R.slide=Math.max(0,R.slide-dt);
-  R.invuln=Math.max(0,R.invuln-dt);
-  /* цикл бега + шаги + след фонаря */
-  if(R.grounded&&R.slide<=0){
-    R.phase+=dt*R.speed/34;
-    const st=Math.floor(R.phase*2);
-    if(st!==R.lastStep){R.lastStep=st;AudioSys.step();
-      spawnPart(playerX-10,groundY-2,rand(-60,-20),rand(-30,-5),.3,rand(1,2),'#6a6558',200,false);}
-    if(Math.random()<dt*22)spawnPart(playerX+18,R.py-26,rand(-40,-10),rand(-25,5),.5,rand(1,2.4),flameColor(),-30,true);
-  }
-  /* спавн */
-  spawnT-=dt;
-  if(spawnT<=0){
-    spawnPattern();
-    const density=Math.max(.6,1-R.night*.06);
-    spawnT=rand(.95,1.55)*(520/R.speed)*density;
-    spawnT=Math.max(.55,spawnT);
-  }
-  /* движение и коллизии */
-  const px=playerX,ph=R.slide>0?30:56,pw=R.slide>0?40:26;
-  const pbox={x:px-pw/2,y:R.py-ph,w:pw,h:ph};
-  for(let i=obstacles.length-1;i>=0;i--){
-    const o=obstacles[i];o.x-=R.speed*dt;
-    if(o.x+o.w<-160){obstacles.splice(i,1);continue;}
-    if(pbox.x<o.x+o.w&&pbox.x+pbox.w>o.x&&pbox.y<o.y+o.h&&pbox.y+pbox.h>o.y)stumble();
-  }
-  for(let i=embersArr.length-1;i>=0;i--){
-    const e=embersArr[i];e.x-=R.speed*dt;
-    if(e.x<-40){embersArr.splice(i,1);continue;}
-    const dx=e.x-px,dy=e.y-(R.py-30);
-    if(dx*dx+dy*dy<42*42){
-      embersArr.splice(i,1);R.ember++;
-      burst(e.x,e.y,7,C.ember,160);AudioSys.chime(R.ember);
-      el.hudEmbers.classList.remove('pulse');void el.hudEmbers.offsetWidth;el.hudEmbers.classList.add('pulse');
-    }
-  }
-  /* близость медведя */
-  const regen=Math.max(1.4,2.4-R.night*.15)*(R.gap<10?2:1);
-  R.gap=Math.min(100,R.gap+regen*dt);
-  R.bearPush=Math.max(0,R.bearPush-dt*1.4);
-  /* рывок */
-  const L=R.lunge;
-  if(L.phase==='idle'&&T>=L.next&&R.gap>15){
-    L.phase='warn';L.t=1.15;el.warn.classList.add('on');AudioSys.roar();R.aggro=1;
-  }else if(L.phase==='warn'){
-    L.t-=dt;if(L.t<=0){L.phase='active';L.t=2.3;}
-  }else if(L.phase==='active'){
-    L.t-=dt;R.gap-=d.drain*dt;
-    if(L.t<=0){L.phase='idle';L.next=T+rand(d.lunge[0],d.lunge[1])*Math.max(.55,1-R.night*.05);
-      el.warn.classList.remove('on');R.aggro=0;}
-  }
-  if(R.gap<=0){startScare();return;}
-  /* сердцебиение */
-  const danger=1-R.gap/100;
-  R.hbT-=dt;
-  if(danger>.22&&R.hbT<=0){AudioSys.thump(danger);R.hbT=lerp(1.05,.34,danger);}
-  /* рассвет */
-  if(!R.endless&&R.dist>=R.goal){startDawn();return;}
-  updateParts(dt);
-  R.shake=Math.max(0,R.shake-dt*34);
-  R.flashA=Math.max(0,R.flashA-dt*2.4);
-  if(R.bannerT>0){R.bannerT-=dt;if(R.bannerT<=0)el.banner.classList.remove('show');}
-  syncHUD();
-}
-function update(dt){
-  boilT+=dt;
-  if(boilT>=.12){boilT=0;boilSeed++;if(!REDUCED&&(state==='MENU'||state==='SCARE'||state==='DEAD'))faceDirty=true;}
-  switch(state){
-    case 'MENU':
-      for(const m of menuMotes){m.y-=m.v*dt/H;if(m.y<-.05){m.y=1.05;m.x=Math.random();}}
-      updateParts(dt);break;
-    case 'RUN':updateRun(dt);break;
-    case 'SCARE':
-      R.scareT+=dt;R.shake=Math.max(0,R.shake-dt*10);
-      R.flashA=Math.max(0,R.flashA-dt*1.2);
-      if(R.scareT>=1.0)toDead();break;
-    case 'DAWNANIM':
-      R.dawnT=Math.min(1,R.dawnT+dt/2.6);
-      R.worldX+=R.speed*dt;R.dist=R.worldX/PX_PER_M;
-      R.phase+=dt*R.speed/34;R.gap=Math.min(100,R.gap+40*dt);
-      updateParts(dt);
-      if(R.dawnT>=1)toDawnPanel();break;
-    case 'DEAD':case 'DAWN':
-      R.flashA=Math.max(0,R.flashA-dt*2);updateParts(dt);break;
-  }
-  el.flash.style.opacity=R.flashA||0;
-}
-
-/* ================================================================
-   РЕНДЕР
-   ================================================================ */
-function drawSky(g,dawnT){
-  if(dawnT>0){
-    const gr=g.createLinearGradient(0,0,0,H);
-    gr.addColorStop(0,lerpColor('#050608','#2a3550',dawnT));
-    gr.addColorStop(.55,lerpColor('#0c0f13','#6a5a48',dawnT));
-    gr.addColorStop(.8,lerpColor('#151920','#ffb347',dawnT));
-    gr.addColorStop(1,lerpColor('#0a0b0d','#3a2a1a',dawnT));
-    g.fillStyle=gr;
-  }else g.fillStyle=skyGrad;
-  g.fillRect(0,0,W,H);
-  /* звёзды */
-  const rng=mulberry32(99);g.fillStyle=C.bone;
-  for(let i=0;i<42;i++){
-    const x=rng()*W,y=rng()*H*.5,a=(.15+rng()*.4)*(0.6+Math.sin(T*2+i)*.4)*(1-dawnT);
-    g.globalAlpha=Math.max(0,a);g.fillRect(x,y,1.6,1.6);
-  }
-  g.globalAlpha=1;
-  /* две луны */
-  const mx=W*.72-(R.worldX||0)*.004%40,my=H*.15;
-  g.save();g.globalAlpha=.85*(1-dawnT*.7);
-  g.shadowColor=C.bone;g.shadowBlur=44;g.fillStyle='#ded6c0';
-  g.beginPath();g.arc(mx,my,32,0,7);g.fill();
-  g.shadowBlur=22;g.globalAlpha=.6*(1-dawnT*.7);
-  g.beginPath();g.arc(W*.58,H*.09,13,0,7);g.fill();g.restore();
-  g.globalAlpha=.25*(1-dawnT);g.fillStyle='#8a8574';
-  g.beginPath();g.arc(mx-9,my-5,6,0,7);g.arc(mx+8,my+9,4,0,7);g.fill();g.globalAlpha=1;
-  /* солнце на рассвете */
-  if(dawnT>0){
-    const sy=lerp(groundY+60,groundY-90,easeOutCubic(dawnT));
-    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=dawnT;
-    const sg=g.createRadialGradient(W*.62,sy,5,W*.62,sy,220);
-    sg.addColorStop(0,'rgba(255,220,150,.9)');sg.addColorStop(.25,'rgba(255,179,71,.5)');sg.addColorStop(1,'rgba(255,179,71,0)');
-    g.fillStyle=sg;g.beginPath();g.arc(W*.62,sy,220,0,7);g.fill();
-    g.fillStyle='#ffe9c4';g.beginPath();g.arc(W*.62,sy,26,0,7);g.fill();g.restore();
-  }
-}
-function lerpColor(a,b,t){
-  const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
-  const r=Math.round(lerp(pa>>16,pb>>16,t)),g2=Math.round(lerp(pa>>8&255,pb>>8&255,t)),bl=Math.round(lerp(pa&255,pb&255,t));
-  return `rgb(${r},${g2},${bl})`;
-}
-function drawTileLayer(g,tile,factor,alpha=1){
-  const w=tile.width,off=-((R.worldX*factor)%w);
-  g.globalAlpha=alpha;
-  for(let x=off-w;x<W+w;x+=w)g.drawImage(tile,x,0);
-  g.globalAlpha=1;
-}
-function drawFog(g,front){
-  const n=front?2:3,base=R.night||0;
-  for(let i=0;i<n;i++){
-    const sp=(front?60:22)+i*14;
-    const x=((T*sp+i*430)%(W+520))-260;
-    const y=front?groundY-70-i*50:H*.5+i*70;
-    g.globalAlpha=(front?.5:.32)+Math.min(.3,base*.05);
-    g.drawImage(puffSprite,front?W-x:x,y,520,300);
-  }
-  g.globalAlpha=1;
-}
-function drawObstacle(g,o){
-  const rng=mulberry32(boilSeed*17+Math.floor(o.x));
-  g.save();g.translate(o.x,o.y);
-  if(o.type==='log'){
-    g.fillStyle='#0b0b0c';
-    g.beginPath();g.moveTo(0,o.h);g.lineTo(4,8);g.quadraticCurveTo(o.w/2,-6,o.w-4,6);g.lineTo(o.w,o.h);g.closePath();g.fill();
-    for(let i=0;i<6;i++)scratchLine(g,rng,6+i*(o.w-12)/5,4+rng()*6,10+i*(o.w-12)/5,o.h-4,1.6,C.bone,.3);
-    scratchLine(g,rng,4,7,o.w-4,5,2.4,C.bone,.75);
-    g.strokeStyle=C.boneDim;g.lineWidth=1.6;g.globalAlpha=.6;
-    g.beginPath();g.ellipse(o.w-6,o.h/2,5,o.h/2-6,0,0,7);g.stroke();g.globalAlpha=1;
-  }else if(o.type==='branch'){
-    g.strokeStyle='#0a0a0b';g.lineCap='round';
-    g.lineWidth=13;g.beginPath();g.moveTo(o.w/2,-o.y-10);
-    g.quadraticCurveTo(o.w/2+10,o.h*.4,o.w/2,o.h-26);g.stroke();
-    g.lineWidth=5;
-    for(let i=0;i<4;i++){const yy=o.h*.25+i*o.h*.16,d=i%2?1:-1;
-      g.beginPath();g.moveTo(o.w/2,yy);g.quadraticCurveTo(o.w/2+d*24,yy+8,o.w/2+d*38,yy+22);g.stroke();}
-    /* костяные пальцы-ветки внизу */
-    for(let i=0;i<5;i++){const fx=o.w/2+(i-2)*7;
-      scratchLine(g,rng,o.w/2,o.h-30,fx+(i-2)*4,o.h-2+Math.sin(T*3+i)*3,2.6,C.bone,.85);}
-    scratchLine(g,rng,o.w/2-4,10,o.w/2-2,o.h-40,1.6,C.bone,.3);
-  }else{ /* мёртвая рука из земли */
-    const sway=Math.sin(T*2.4+o.ph)*3;
-    g.fillStyle='#0b0b0c';g.beginPath();g.ellipse(o.w/2,o.h-6,20,10,0,0,7);g.fill();
-    g.strokeStyle=C.bone;g.lineCap='round';
-    for(let i=0;i<4;i++){
-      const fx=o.w/2+(i-1.5)*9,tipY=8+Math.abs(i-1.5)*9+sway;
-      g.lineWidth=4.5;g.beginPath();g.moveTo(o.w/2+(i-1.5)*5,o.h-8);
-      g.quadraticCurveTo(fx+sway,o.h*.45,fx+sway*1.5,tipY);g.stroke();
-      g.lineWidth=2;g.beginPath();g.moveTo(fx+sway*1.5,tipY);g.lineTo(fx+sway*1.5+2,tipY-7);g.stroke();
-    }
-    g.globalAlpha=.5;scratchLine(g,rng,o.w/2-14,o.h-4,o.w/2+14,o.h-4,2,C.boneDim,.6);g.globalAlpha=1;
-  }
-  g.restore();
-}
-function drawEmber(g,e){
-  const fl=1+Math.sin(T*7+e.ph)*.25;
-  g.save();g.globalCompositeOperation='lighter';
-  g.shadowColor=C.ember;g.shadowBlur=14;
-  g.fillStyle=C.ember;g.beginPath();g.arc(e.x,e.y+Math.sin(T*3+e.ph)*3,4*fl,0,7);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.arc(e.x,e.y+Math.sin(T*3+e.ph)*3,1.8,0,7);g.fill();
-  g.restore();
-}
-function drawGround(g){
-  g.fillStyle='#050505';g.fillRect(0,groundY,W,H-groundY);
-  const rng=mulberry32(boilSeed*3);
-  for(let x=0;x<W;x+=26)scratchLine(g,rng,x,groundY+rng()*3-1,x+26,groundY+rng()*3-1,1.6,C.bone,.4);
-  const w=tileGround.width,off=-(R.worldX%w);
-  for(let x=off-w;x<W+w;x+=w)g.drawImage(tileGround,x,groundY-14);
-}
-function renderScene(g){
-  const dawnT=(state==='DAWNANIM'||state==='DAWN')?R.dawnT:0;
-  drawSky(g,dawnT);
-  drawTileLayer(g,tileFar,.18,.85);
-  drawFog(g,false);
-  drawTileLayer(g,tileMid,.45,1);
-  drawGround(g);
-  for(const o of obstacles)drawObstacle(g,o);
-  for(const e of embersArr)drawEmber(g,e);
-  /* медведь */
-  const danger=1-R.gap/100;
-  const bs=lerp(.55,1.5,easeInCubic(danger))*(H/760);
-  const bx=bearScreenX();
-  const balpha=(state==='DAWNANIM'||state==='DAWN')?Math.max(0,1-R.dawnT*1.4):lerp(.55,1,danger);
-  drawBearSide(g,bx,groundY,bs,R.phase*1.15,R.aggro>0||danger>.75,balpha);
-  drawPlayer(g);
-  drawTileLayer(g,tileNear,1.05,1);
-  drawFog(g,true);
-  drawParts(g);
-  /* красная кромка опасности */
-  if(danger>.35&&dawnT===0){
-    g.save();g.globalAlpha=Math.pow((danger-.35)/.65,2)*(.6+Math.sin(T*6)*.25);
-    g.fillStyle=dangerGrad;g.fillRect(0,0,W,H);g.restore();
-  }
-  g.fillStyle=vigGrad;g.fillRect(0,0,W,H);
-}
-function renderGrain(g){
-  if(!grainPat)return;
-  g.save();g.globalAlpha=.55;
-  const ox=(boilSeed*53)%160,oy=(boilSeed*97)%160;
-  g.translate(-ox,-oy);g.fillStyle=grainPat;g.fillRect(0,0,W+160,H+160);
-  g.restore();
-}
-function renderMenu(g){
-  g.fillStyle='#050505';g.fillRect(0,0,W,H);
-  /* дрейфующие угли */
-  g.save();g.globalCompositeOperation='lighter';
-  for(const m of menuMotes){
-    g.globalAlpha=.25*m.s;g.shadowColor=C.ember;g.shadowBlur=10;
-    g.fillStyle=C.ember;g.beginPath();g.arc(m.x*W,m.y*H,1.6*m.s,0,7);g.fill();
-  }
-  g.restore();
-  /* дышащая морда в темноте */
-  const size=Math.min(W,H)*.95*(1+Math.sin(T*.8)*.015);
-  drawFaceAt(g,W*.5,H*.47,size,.5);
-  drawFog(g,true);
-  g.fillStyle=vigGrad;g.fillRect(0,0,W,H);
-}
+/* ---------- отрисовка ---------- */
 function render(){
-  const g=ctx;
-  g.save();
-  if(R.shake>0&&!REDUCED)g.translate(rand(-R.shake,R.shake),rand(-R.shake,R.shake));
-  switch(state){
-    case 'MENU':renderMenu(g);break;
-    case 'SCARE':{
-      renderScene(g);
-      const t=clamp(R.scareT/.95,0,1);
-      const size=Math.min(W,H)*lerp(.3,1.6,easeInCubic(t));
-      g.fillStyle=`rgba(60,4,4,${.35*t})`;g.fillRect(0,0,W,H);
-      drawFaceAt(g,W/2+rand(-8,8)*t,H/2+rand(-8,8)*t,size,1,REDUCED?0:rand(-.03,.03)*t);
-      break;}
-    case 'DEAD':
-      renderScene(g);
-      drawFaceAt(g,W/2,H/2,Math.min(W,H)*1.3,.22);
-      g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,H);break;
-    default:renderScene(g);
-  }
-  g.restore();
-  renderGrain(g);
+  const N = key ? key.N : 0;
+  document.documentElement.dataset.theme = S.theme;
+  $("themeBtn").textContent = S.theme==="light" ? "Тёмная тема" : "Светлая тема";
+  $("alphaN").textContent = "N = "+N;
+  $("passLen").textContent = key ? key.m+" букв" : "";
+  $("headInfo").textContent = key
+    ? "N="+N+" · проходов "+S.passes+" · состояний "+fmt(N*N*key.m)+" · кольцо ≈"+Math.round(key.bits)+" бит"
+    : "ключ не построен";
+
+  const alphaBad = !key && /Алфавит/.test(keyError||"");
+  const passBad  = !key && /Пароль/.test(keyError||"");
+  $("alphabet").classList.toggle("bad",alphaBad);
+  $("password").classList.toggle("bad",passBad);
+  $("alphaNote").textContent = alphaBad ? keyError
+    : key ? [key.dropped?("повторов отброшено: "+key.dropped):null,"регистр не различается",
+             key.hasSpace?"пробел — буква алфавита":null].filter(Boolean).join(" · ") : "";
+  $("alphaNote").className = "note"+(alphaBad?" err":"");
+  $("passNote").textContent = passBad ? keyError
+    : key ? "кольцо начинается с "+key.distinct+" букв пароля"+(key.rejected?(" · вне алфавита: "+key.rejected):"") : "";
+  $("passNote").className = "note"+(passBad?" err":(key&&key.rejected?" warn":""));
+
+  const noGroup = !key || key.hasSpace || S.preserve;
+  $("group").disabled = noGroup;
+  $("optNote").textContent = noGroup
+    ? (S.preserve ? "Группировка выключена: знаки сохраняются на своих местах."
+                  : "Группировка выключена: пробел входит в алфавит.")
+    : (S.control ? "Контроль: две буквы в конце тела." : "Контроль выключен — ошибки переписки не обнаружатся.");
+
+  $("inTitle").textContent  = S.mode==="enc" ? "Открытый текст" : "Шифровка";
+  $("outTitle").textContent = S.mode==="enc" ? "Шифровка" : "Открытый текст";
+
+  const box = $("alertBox");
+  box.innerHTML = "";
+  if(!key) box.innerHTML = '<div class="alert">'+esc(keyError)+'</div>';
+  else if(resError) box.innerHTML = '<div class="alert">'+esc(resError)+'</div>';
+  else if(res && !res.ok) box.innerHTML = '<div class="alert w">Контрольные буквы не сошлись: чужой пароль, другой алфавит или искажение при переписке. Текст ниже недостоверен.</div>';
+
+  $("outputText").value = (key && res && !resError) ? res.text : "";
+
+  if(key){
+    const ex = extract(S.text,key), out = chars(S.text).length - ex.letters.length;
+    $("inStat").textContent = fmt(ex.letters.length)+" букв алфавита · "+fmt(out)+" прочих знаков"+(S.preserve?" (сохраняются)":" (отбрасываются)");
+  } else $("inStat").textContent = "—";
+
+  if(key && res && !resError){
+    const cnt = S.mode==="enc" ? res.cipher.length : res.plain.length;
+    const parts = [fmt(cnt)+" букв"];
+    if(S.group>0 && !S.preserve && !key.hasSpace) parts.push(Math.ceil(cnt/S.group)+" групп");
+    if(S.control) parts.push(S.mode==="enc" ? "контроль вписан" : (res.ok?"контроль сошёлся":"контроль НЕ сошёлся"));
+    $("outStat").textContent = parts.join(" · ");
+    $("outStat").className = "status"+(!res.ok?" err":"");
+  }else{ $("outStat").textContent = "—"; $("outStat").className="status"; }
+
+  renderRing(); renderTrace(); renderStats();
 }
 
-/* ================================================================
-   HUD / UI
-   ================================================================ */
-const hudCache={dist:'',goal:'',ember:'',danger:-1,label:''};
-function syncHUD(force){
-  const m=Math.floor(R.dist||0)+' м';
-  if(force||m!==hudCache.dist){hudCache.dist=m;el.hudDist.textContent=m;}
-  const goal=R.endless?'БЕСКОНЕЧНАЯ НОЧЬ':'до рассвета: '+Math.max(0,Math.ceil(R.goal-R.dist))+' м';
-  if(force||goal!==hudCache.goal){hudCache.goal=goal;el.hudGoal.textContent=goal;}
-  const em='✦ '+(R.ember||0);
-  if(force||em!==hudCache.ember){hudCache.ember=em;el.hudEmbers.textContent=em;}
-  const danger=Math.round((1-(R.gap??100)/100)*100);
-  if(force||danger!==hudCache.danger){
-    hudCache.danger=danger;el.dangerFill.style.width=danger+'%';
-    const gap=R.gap??100;
-    const label=gap>65?'ДАЛЕКО':gap>40?'СЛЫШНО ДЫХАНИЕ':gap>18?'ОН РЯДОМ':'БЕГИ!!!';
-    el.dangerLabel.textContent=label;
-    el.dangerWrap.className=gap>40?'':gap>18?'near':'hot';
+function renderRing(){
+  const t = $("ringTable");
+  if(!key){ t.innerHTML = '<tr><td class="empty">Кольцо не построено.</td></tr>'; return; }
+  let pos="", let_="", plain="";
+  for(let i=0;i<key.N;i++){
+    pos   += "<td>"+i+"</td>";
+    let_  += "<td>"+esc(key.ring[i])+"</td>";
+    plain += "<td>"+key.sigma[i]+"</td>";
   }
-  const ready=(R.ember||0)>=10;
-  el.btnFlare.disabled=!ready;
-  el.btnFlare.classList.toggle('ready',ready);
-  el.flareNum.textContent=(R.ember||0)+'/10 · E';
+  t.innerHTML = '<tr><th>позиция</th>'+pos+'</tr><tr class="let"><th>буква</th>'+let_+
+                '</tr><tr><th>обычный №</th>'+plain+'</tr>';
 }
-function syncStats(){
-  el.statBest.textContent=save.best;
-  el.statEmbers.textContent=save.embers;
-  el.statDawns.textContent=save.dawns;
-}
-function renderShop(){
-  el.shopEmbers.textContent='✦ '+save.embers;
-  el.shopGrid.innerHTML=FLAMES.map(f=>{
-    const owned=save.owned.includes(f.id),eq=save.flame===f.id;
-    const can=save.embers>=f.cost;
-    let btn;
-    if(eq)btn=`<button class="btn ember" disabled>ГОРИТ СЕЙЧАС</button>`;
-    else if(owned)btn=`<button class="btn" data-act="equip" data-id="${f.id}">ЗАЖЕЧЬ</button>`;
-    else btn=`<button class="btn ember" data-act="buy" data-id="${f.id}" ${can?'':'disabled'}>✦ ${f.cost}${can?'':' — НЕ ХВАТАЕТ'}</button>`;
-    return `<div class="shop-card ${eq?'equipped':''}">
-      ${eq?'<span class="shop-tag">ТВОЙ ОГОНЬ</span>':''}
-      <h3><span class="flame-dot" style="color:${f.color}"></span>${f.name}</h3>
-      <p>${f.desc}</p>${btn}</div>`;
-  }).join('');
-}
-el.shopGrid.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-act]');if(!b)return;
-  const f=FLAMES.find(x=>x.id===b.dataset.id);if(!f)return;
-  AudioSys.unlock();
-  if(b.dataset.act==='buy'&&save.embers>=f.cost){
-    save.embers-=f.cost;save.owned.push(f.id);save.flame=f.id;
-    AudioSys.chime(8);
-  }else if(b.dataset.act==='equip'){save.flame=f.id;AudioSys.click();}
-  persist();renderShop();syncStats();
-});
-function syncDiff(){
-  el.diffSeg.querySelectorAll('.diff').forEach(b=>b.classList.toggle('sel',b.dataset.d===save.diff));
-  el.diffDesc.textContent=DIFF[save.diff].desc;
-}
-el.diffSeg.addEventListener('click',e=>{
-  const b=e.target.closest('.diff');if(!b)return;
-  save.diff=b.dataset.d;persist();syncDiff();AudioSys.unlock();AudioSys.click();
-});
 
-/* ================================================================
-   ВВОД
-   ================================================================ */
-const GAME_KEYS=['Space','ArrowUp','ArrowDown','KeyW','KeyS','KeyE','KeyF'];
-window.addEventListener('keydown',e=>{
-  if(GAME_KEYS.includes(e.code))e.preventDefault();
-  AudioSys.unlock();
-  switch(e.code){
-    case 'Space':case 'ArrowUp':case 'KeyW':
-      if(state==='RUN')doJump();
-      else if(state==='MENU'&&!el.menuMain.hidden)startRun();
-      else if(state==='DEAD')startRun();
-      break;
-    case 'ArrowDown':case 'KeyS':doSlide();break;
-    case 'KeyE':case 'KeyF':doFlare();break;
-    case 'Escape':case 'KeyP':
-      if(state==='RUN')pauseGame();
-      else if(state==='PAUSE')resumeGame();
-      else if(state==='MENU'&&!el.menuMain.hidden)showMenuSection('main');
-      break;
-    case 'KeyM':AudioSys.setMuted(!save.muted);break;
-    case 'KeyR':if(state==='DEAD'||state==='PAUSE'||state==='DAWN')startRun();break;
-    case 'Enter':
-      if(state==='MENU'&&!el.menuMain.hidden)startRun();
-      else if(state==='DEAD')startRun();
-      else if(state==='DAWN')continueEndless();
-      break;
+function renderTrace(){
+  const b = $("traceBody");
+  $("traceInfo").textContent = sink.total
+    ? "показано "+sink.rows.length+" из "+fmt(sink.total)+" витков"
+    : "нет витков";
+  if(!sink.rows.length){
+    b.innerHTML = '<tr><td colspan="14" class="empty">'+(key?"Введите текст.":"Исправьте алфавит или пароль.")+'</td></tr>';
+    return;
   }
-});
-/* касания: тап — прыжок, свайп вниз — подкат */
-let touchStart=null;
-cv.addEventListener('pointerdown',e=>{
-  AudioSys.unlock();
-  if(state==='RUN')touchStart={x:e.clientX,y:e.clientY,t:performance.now()};
-});
-cv.addEventListener('pointerup',e=>{
-  if(state!=='RUN'||!touchStart)return;
-  const dy=e.clientY-touchStart.y;
-  if(dy>42)doSlide();else doJump();
-  touchStart=null;
-});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
-el.btnFlare.addEventListener('pointerdown',e=>{e.stopPropagation();AudioSys.unlock();doFlare();});
-el.btnSlide.addEventListener('pointerdown',e=>{e.stopPropagation();AudioSys.unlock();doSlide();});
-el.btnPause.addEventListener('click',()=>{AudioSys.unlock();pauseGame();});
-el.btnMute.addEventListener('click',()=>{AudioSys.unlock();AudioSys.setMuted(!save.muted);});
-/* кнопки экранов */
-el.btnStart.addEventListener('click',()=>{AudioSys.unlock();startRun();});
-el.btnShop.addEventListener('click',()=>{AudioSys.unlock();AudioSys.click();showMenuSection('shop');});
-el.btnHow.addEventListener('click',()=>{AudioSys.unlock();AudioSys.click();showMenuSection('how');});
-el.btnShopBack.addEventListener('click',()=>{AudioSys.click();showMenuSection('main');});
-el.btnHowBack.addEventListener('click',()=>{AudioSys.click();showMenuSection('main');});
-el.btnResume.addEventListener('click',()=>{AudioSys.click();resumeGame();});
-el.btnRestartP.addEventListener('click',()=>startRun());
-el.btnMenuP.addEventListener('click',()=>toMenu());
-el.btnRetry.addEventListener('click',()=>startRun());
-el.btnMenuD.addEventListener('click',()=>toMenu());
-el.btnEndless.addEventListener('click',()=>continueEndless());
-el.btnMenuW.addEventListener('click',()=>toMenu());
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='RUN')pauseGame();});
-window.addEventListener('blur',()=>{if(state==='RUN')pauseGame();});
-
-/* ================================================================
-   ГЛАВНЫЙ ЦИКЛ / ИНИЦИАЛИЗАЦИЯ
-   ================================================================ */
-let last=performance.now();
-function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;
-  if(document.hidden)return;
-  update(dt);render();
+  b.innerHTML = sink.rows.map(r=>{
+    const mark = r.p===2 ? "p2" : r.p===3 ? "p3" : "";
+    return '<tr><td class="'+mark+'">'+(r.i+1)+'</td><td>'+r.p+'</td><td class="l">'+esc(key.A[r.inp])+
+      '</td><td>'+r.u+'</td><td>'+r.a+'</td><td class="l">'+esc(key.A[r.t])+'</td><td>'+r.t+
+      '</td><td>'+r.v+'</td><td>'+r.kj+'</td><td>'+r.b+'</td><td class="res">'+esc(key.A[r.out])+
+      '</td><td>'+r.nu+'</td><td>'+r.nv+'</td><td>'+r.nj+'</td></tr>';
+  }).join("");
 }
-loadSave();
-AudioSys.setMuted(save.muted);
-syncDiff();syncStats();resize();resetRun();toMenu();
-requestAnimationFrame(frame);
+
+function metric(name,val,cls){
+  return '<dt>'+name+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+val+'</dd>';
+}
+
+function renderStats(){
+  const m = $("metrics"), fb = $("freqBody");
+  if(!key || !res || resError){
+    m.innerHTML = metric("Состояние","ключ не построен","err");
+    fb.innerHTML = '<tr><td colspan="6" class="empty">Нет данных.</td></tr>';
+    return;
+  }
+  const N = key.N, plain = res.plain, cipher = res.cipher;
+  const icp = ic(plain,N), icc = ic(cipher,N), rnd = 1/N;
+  const cfg2 = {passes:S.passes,control:S.control,preserve:false,group:0,outCase:"upper"};
+
+  let ava = "—", avaCls = "";
+  const ex = extract(S.text,key);
+  if(S.mode==="enc" && ex.letters.length>=8){
+    try{
+      const base = encryptText(S.text,key,cfg2,null).cipher;
+      const arr = chars(S.text), mid = ex.slots[Math.floor(ex.slots.length/2)];
+      arr[mid] = key.A[mod(key.pos.get(up(arr[mid]))+1,N)];
+      const alt = encryptText(arr.join(""),key,cfg2,null).cipher;
+      const n = Math.min(base.length,alt.length);
+      let d = 0; for(let i=0;i<n;i++) if(base[i]!==alt[i]) d++;
+      const p = n ? d/n : 0;
+      ava = (p*100).toFixed(1)+" % ("+fmt(d)+"/"+fmt(n)+")";
+      avaCls = S.passes>1 && p>0.9 ? "ok" : (S.passes===1?"warn":"");
+    }catch(e){}
+  } else ava = S.mode==="dec" ? "измеряется при шифровании" : "нужно ≥ 8 букв";
+
+  let rep = "—", repCls = "";
+  try{
+    const bl = Math.min(12,N);
+    const block = key.A.slice(0,bl).join("");
+    const f1 = key.A[0].repeat(40), f2 = key.A[Math.min(1,N-1)].repeat(37);
+    const c = encryptText(block+f1+block+f2+block,key,cfg2,null).text;
+    const s1 = c.slice(0,bl), s2 = c.slice(bl+40,bl+40+bl), s3 = c.slice(2*bl+77,2*bl+77+bl);
+    const same = (s1===s2 && s2===s3);
+    rep = same ? "повтор найден" : "повторов нет";
+    repCls = same ? "err" : "ok";
+  }catch(e){}
+
+  const ac = autocorr(cipher);
+  const per = ac.limit<3 ? "мало данных" : ac.best.toFixed(4)+" (сдвиг "+ac.shift+")";
+  const perCls = ac.limit<3 ? "" : (ac.best < rnd*2.2 ? "ok" : "err");
+  const uniq = counts(cipher,N).filter(x=>x>0).length;
+
+  m.innerHTML =
+    metric("Алфавит N",N)+
+    metric("Букв: вход → выход",fmt(plain.length)+" → "+fmt(cipher.length))+
+    metric("Индекс совпадения, открытый",icp.toFixed(4))+
+    metric("Индекс совпадения, шифровка",icc.toFixed(4),icc<rnd*1.6?"ok":"")+
+    metric("Случайный уровень 1/N",rnd.toFixed(4))+
+    metric("Энтропия шифровки",entropy(cipher,N).toFixed(3)+" бит")+
+    metric("Максимум log₂N",Math.log2(N).toFixed(3)+" бит")+
+    metric("Разных букв в шифровке",uniq+" / "+N)+
+    metric("Лавина (сдвиг одной буквы)",ava,avaCls)+
+    metric("Касиски: повтор блока",rep,repCls)+
+    metric("Макс. автокорреляция",per,perCls)+
+    metric("σ аффинна над Z<sub>N</sub>",key.affine?"да":"нет",key.affine?"err":"ok")+
+    metric("Состояний N²·m",fmt(N*N*key.m))+
+    metric("Кольцо, log₂(N!)",Math.round(key.bits)+" бит");
+
+  if(!plain.length || !cipher.length){
+    fb.innerHTML = '<tr><td colspan="6" class="empty">Нет букв для сравнения.</td></tr>';
+    return;
+  }
+  const cp = counts(plain,N), cc = counts(cipher,N);
+  const idx = Array.from({length:N},(_,i)=>i)
+    .sort((a,b)=>(cp[b]+cc[b])-(cp[a]+cc[a])).slice(0,16);
+  const maxP = Math.max(...idx.map(i=>cc[i]/cipher.length),1/N);
+  fb.innerHTML = idx.map(i=>{
+    const pp = cp[i]/plain.length*100, pc = cc[i]/cipher.length*100;
+    const w = Math.round((cc[i]/cipher.length)/maxP*70);
+    return '<tr><td class="l">'+esc(key.A[i])+'</td><td>'+cp[i]+'</td><td>'+pp.toFixed(2)+
+      '</td><td>'+cc[i]+'</td><td>'+pc.toFixed(2)+'</td><td style="text-align:left"><span class="mini" style="width:'+w+'px"></span></td></tr>';
+  }).join("");
+}
+
+/* ---------- самопроверка ---------- */
+function runTests(){
+  const out = [], t0 = performance.now(), RU = PRESETS[0].value;
+  const add = (name,ok,detail) => out.push({name,ok:!!ok,detail:detail||""});
+  try{
+    const k = buildKey(RU,"ПРЯЛКА");
+    const c2 = {passes:2,control:true,preserve:false,group:0,outCase:"upper"};
+    add("Контрольный вектор СНЕГ → ЖДЗЬСФ", encryptText("СНЕГ",k,c2,null).text==="ЖДЗЬСФ","алфавит 33, пароль ПРЯЛКА, 2 прохода");
+    add("Начальные стрелки u₀=22, v₀=28", k.u0===22 && k.v0===28,"выведены из пароля");
+
+    let rt = true, cnt = 0;
+    const alphs = [RU,PRESETS[2].value,PRESETS[3].value,PRESETS[4].value,"АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ★№"];
+    const pwds  = ["ПРЯЛКА","СВЕЧА","ЗИМНИЙВЕЧЕР","KEYWORD","АБВГДЕЖ"];
+    for(const al of alphs) for(const pw of pwds){
+      let kk; try{ kk = buildKey(al,pw); }catch(e){ continue; }
+      for(let p=1;p<=3;p++) for(let t=0;t<8;t++){
+        const len = Math.floor(Math.random()*70);
+        let txt = ""; for(let i=0;i<len;i++) txt += kk.A[Math.floor(Math.random()*kk.N)];
+        const cc = {passes:p,control:true,preserve:false,group:0,outCase:"upper"};
+        const d = decryptText(encryptText(txt,kk,cc,null).text,kk,cc,null);
+        cnt++; if(d.text!==txt || d.ok!==true) rt = false;
+      }
+    }
+    add("Обратимость на случайных посылках", rt, cnt+" циклов · 5 алфавитов · 1–3 прохода");
+
+    const ct = encryptText("СНЕГИДЁТСЕВЕР",k,c2,null).text;
+    let wrong = false;
+    try{ wrong = decryptText(ct,buildKey(RU,"СВЕЧА"),c2,null).ok===false; }catch(e){ wrong = true; }
+    add("Чужой пароль отвергается", wrong, "СВЕЧА вместо ПРЯЛКА");
+
+    const arr = chars(ct), mid = Math.floor(arr.length/2);
+    arr[mid] = k.A[mod(k.pos.get(arr[mid])+1,k.N)];
+    let tam = false;
+    try{ tam = decryptText(arr.join(""),k,c2,null).ok===false; }catch(e){ tam = true; }
+    add("Порча одной буквы обнаруживается", tam, "сдвиг центральной буквы шифровки");
+
+    const pc = {passes:2,control:true,preserve:true,group:0,outCase:"upper"};
+    const src = "Привет, мир! Ёлка — 7 свечей; снег…";
+    const dec = decryptText(encryptText(src,k,pc,null).text,k,pc,null).text;
+    const strip = s => chars(s).filter(ch=>k.pos.has(up(ch))).map(up).join("");
+    add("Сохранение знаков обратимо", strip(dec)===strip(src), "пробелы и пунктуация на местах");
+
+    const sp = buildKey(PRESETS[4].value,"ПРЯЛКА");
+    const sc = {passes:2,control:true,preserve:true,group:0,outCase:"upper"};
+    const st = "КОТ ИДЁТ ДОМОЙ. СНЕГ.";
+    add("Пробел внутри алфавита обратим", decryptText(encryptText(st,sp,sc,null).text,sp,sc,null).text===st, "алфавит 39 знаков");
+
+    let long = ""; for(let i=0;i<420;i++) long += k.A[Math.floor(Math.random()*k.N)];
+    const b1 = encryptText(long,k,c2,null).cipher, a2 = chars(long);
+    a2[200] = k.A[mod(k.pos.get(a2[200])+1,k.N)];
+    const b2 = encryptText(a2.join(""),k,c2,null).cipher;
+    let d = 0; for(let i=0;i<b1.length;i++) if(b1[i]!==b2[i]) d++;
+    add("Лавина > 90 % при двух проходах", d/b1.length>0.9, (100*d/b1.length).toFixed(1)+" % изменённых букв");
+
+    let weak = false; try{ buildKey(RU,"АААААА"); }catch(e){ weak = true; }
+    add("Слабый пароль отвергается", weak, "менее 4 разных букв");
+  }catch(e){ add("Ошибка выполнения",false,String(e && e.message || e)); }
+
+  const ms = performance.now()-t0, passed = out.filter(o=>o.ok).length;
+  $("testBody").innerHTML = out.map(o=>
+    '<tr><td class="'+(o.ok?"ok":"err")+'" style="width:70px">'+(o.ok?"PASS":"FAIL")+'</td><td style="text-align:left">'+
+    esc(o.name)+'</td><td style="text-align:left" class="mu">'+esc(o.detail)+'</td></tr>').join("");
+  $("testSum").textContent = passed+" / "+out.length+" · "+ms.toFixed(0)+" мс";
+  $("testSum").className = "mono "+(passed===out.length?"ok":"err");
+}
+
+/* ---------- действия ---------- */
+function copyOut(){
+  const txt = $("outputText").value;
+  if(!txt){ $("outStat").textContent = "Нечего копировать."; return; }
+  const done = () => { $("outStat").textContent = "Скопировано в буфер: "+fmt(chars(txt).length)+" знаков."; };
+  const fallback = () => {
+    const ta = $("outputText"); ta.removeAttribute("readonly"); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ $("outStat").textContent = "Выделите текст и скопируйте вручную."; }
+    ta.setAttribute("readonly",""); window.getSelection().removeAllRanges();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(done,fallback);
+  else fallback();
+}
+
+function saveTxt(){
+  const txt = $("outputText").value;
+  if(!txt) return;
+  const head = "ПРЯЛКА · "+(S.mode==="enc"?"шифровка":"открытый текст")+"\n"+
+    "алфавит ("+(key?key.N:0)+"): "+(key?key.A.join(""):"")+"\n"+
+    "проходов: "+S.passes+" · контроль: "+(S.control?"да":"нет")+" · знаки: "+(S.preserve?"сохранены":"отброшены")+"\n"+
+    "пароль: [передайте отдельно]\n\n";
+  const blob = new Blob([head+txt],{type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = "pryalka-"+(S.mode==="enc"?"shifrovka":"tekst")+".txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function swap(){
+  const txt = $("outputText").value;
+  if(!txt) return;
+  S.text = txt; S.mode = S.mode==="enc" ? "dec" : "enc";
+  $("inputText").value = txt;
+  document.querySelector('input[name=mode][value="'+S.mode+'"]').checked = true;
+  compute();
+}
+
+function randomPassword(){
+  const A = key ? key.A : normalizeAlphabet(S.alphabet).letters;
+  if(A.length<6){ $("passNote").textContent = "Сначала задайте алфавит из 6+ знаков."; $("passNote").className="note err"; return; }
+  const len = clamp(6+Math.floor(Math.random()*7),5,Math.min(14,A.length));
+  const pool = A.slice(), out = [];
+  for(let i=0;i<len && pool.length;i++) out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  S.password = out.join(""); $("password").value = S.password; compute();
+}
+
+function sync(){
+  $("preset").value = S.preset;
+  $("alphabet").value = S.alphabet;
+  $("password").value = S.password;
+  $("passes").value = String(S.passes);
+  $("group").value = String(S.group);
+  $("outCase").value = S.outCase;
+  $("control").checked = S.control;
+  $("preserve").checked = S.preserve;
+  $("inputText").value = S.text;
+  document.querySelector('input[name=mode][value="'+S.mode+'"]').checked = true;
+}
+
+function bind(){
+  $("preset").innerHTML = PRESETS.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
+  $("preset").addEventListener("change",e=>{
+    S.preset = e.target.value;
+    const p = PRESETS.find(x=>x.id===S.preset);
+    if(p && p.value){ S.alphabet = p.value; $("alphabet").value = S.alphabet; }
+    const set = new Set(normalizeAlphabet(S.alphabet).letters);
+    const kept = chars(S.password).filter(c=>set.has(up(c))).join("");
+    if(kept.length<3 && set.size>=6){
+      S.password = [...set].slice(0,Math.min(7,set.size)).join("");
+      $("password").value = S.password;
+    }else if(kept!==S.password){ S.password = kept; $("password").value = kept; }
+    compute();
+  });
+  $("alphabet").addEventListener("input",e=>{
+    S.alphabet = e.target.value; S.preset = "custom"; $("preset").value = "custom"; schedule();
+  });
+  $("password").addEventListener("input",e=>{ S.password = e.target.value; schedule(); });
+  $("passes").addEventListener("change",e=>{ S.passes = parseInt(e.target.value,10); compute(); });
+  $("group").addEventListener("change",e=>{ S.group = parseInt(e.target.value,10); compute(); });
+  $("outCase").addEventListener("change",e=>{ S.outCase = e.target.value; compute(); });
+  $("control").addEventListener("change",e=>{ S.control = e.target.checked; compute(); });
+  $("preserve").addEventListener("change",e=>{ S.preserve = e.target.checked; compute(); });
+  $("inputText").addEventListener("input",e=>{ S.text = e.target.value; schedule(); });
+  document.querySelectorAll('input[name=mode]').forEach(r=>
+    r.addEventListener("change",()=>{ S.mode = r.value; compute(); }));
+  $("themeBtn").addEventListener("click",()=>{ S.theme = S.theme==="light"?"dark":"light"; render(); save(); });
+  $("printBtn").addEventListener("click",()=>window.print());
+  $("clear").addEventListener("click",()=>{ S.text=""; $("inputText").value=""; compute(); $("inputText").focus(); });
+  $("copy").addEventListener("click",copyOut);
+  $("save").addEventListener("click",saveTxt);
+  $("swap").addEventListener("click",swap);
+  $("randPass").addEventListener("click",randomPassword);
+  $("sample").addEventListener("click",()=>{
+    let k2 = null; try{ k2 = buildKey(S.alphabet,S.password); }catch(e){}
+    S.text = (S.mode==="dec" && k2) ? encryptText(SAMPLE,k2,cfg(),null).text : SAMPLE;
+    $("inputText").value = S.text; compute();
+  });
+  $("reset").addEventListener("click",()=>{
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    S = Object.assign({},DEFAULTS); sync(); compute();
+  });
+  $("testBtn").addEventListener("click",()=>{
+    const b = $("testBtn"); b.disabled = true; b.textContent = "Считает…";
+    setTimeout(()=>{ runTests(); b.disabled = false; b.textContent = "Самопроверка"; },20);
+  });
+}
+
+/* ---------- старт ---------- */
+load(); bind(); sync(); compute();
+})();
 </script>
 </body>
-    </html>
+</html>
